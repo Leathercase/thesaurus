@@ -159,5 +159,5 @@ export function sourcesEqual(a: PluginSettings, b: PluginSettings): boolean {
 
 /** Datamuse is an English thesaurus: it is asked only when it is on and the writing is in English. */
 export function datamuseApplies(s: PluginSettings): boolean {
-  return s.datamuse.enabled && /^(english|en(-[a-z]+)?)$/i.test(s.language.writingIn.trim());
+  return s.datamuse.enabled && /^(english|en(-[a-z]+)?)$/i.test(s.language.writingIn.trim() || DEFAULT_LANGUAGE.writingIn);
 }

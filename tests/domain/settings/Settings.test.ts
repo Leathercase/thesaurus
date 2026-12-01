@@ -90,6 +90,7 @@ describe("datamuseApplies", () => {
     expect(datamuseApplies({ ...en, language: { ...en.language, writingIn: "en-GB" } })).toBe(true);
     expect(datamuseApplies({ ...en, language: { ...en.language, writingIn: " english " } })).toBe(true);
     expect(datamuseApplies({ ...en, language: { ...en.language, writingIn: "Português" } })).toBe(false);
+    expect(datamuseApplies({ ...en, language: { ...en.language, writingIn: "  " } })).toBe(true); // a cleared field means English, as in the prompt
     expect(datamuseApplies({ ...en, datamuse: { ...en.datamuse, enabled: false } })).toBe(false);
   });
 });

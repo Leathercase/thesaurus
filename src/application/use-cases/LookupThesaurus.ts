@@ -44,7 +44,7 @@ export class LookupThesaurus {
   async execute(query: Query, signal: AbortSignal): Promise<LookupResult> {
     const sources = this.options.sources();
     const names = sources.map((s) => s.name);
-    if (sources.length === 0) throw new Error("No source is enabled — turn on Datamuse, Ollama or Claude Code in Creative Thesaurus settings.");
+    if (sources.length === 0) throw new Error("No source can answer — turn on Ollama or Claude Code, or Datamuse when writing in English, in Creative Thesaurus settings.");
     const sentence = sources.some((s) => s.usesSentence) && query.sentence ? `|${LookupThesaurus.keyFor(query.sentence)}` : "";
     const key = `${sources.map((s) => s.name + (s.variant ? `[${s.variant}]` : "")).join(",")}|${this.options.maxPerGroup()}|${LookupThesaurus.keyFor(query.key)}${sentence}`;
     const cache = await this.load();
