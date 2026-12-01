@@ -1,6 +1,6 @@
 # The story
 
-"Where else does this word appear" and the pane's *This story* filter are limited to **the story the note belongs to** — the same thing the [Creative Writer](https://amancioandre.github.io/creative-writer/) plugin calls a project. The definition is front matter, read from Obsidian's metadata cache, so the two plugins agree without depending on each other. Creative Writer does not need to be installed.
+"Where else does this word appear" and the pane's *This story* filter are limited to **the story the note belongs to** — the same thing the Creative Writer plugin calls a project. The definition is front matter, read from Obsidian's metadata cache, so the two plugins agree without depending on each other. Creative Writer does not need to be installed.
 
 | Key, in any note | Effect |
 |---|---|

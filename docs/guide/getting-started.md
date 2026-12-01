@@ -2,9 +2,9 @@
 
 ## Install
 
-**Manual (until the plugin is in the community list):** download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/amancioandre/creative-thesaurus/releases) into `<vault>/.obsidian/plugins/leathercase-thesaurus/`, then enable *Leathercase Thesaurus* under Settings → Community plugins.
+**Manual (until the plugin is in the community list):** download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/Leathercase/thesaurus/releases) into `<vault>/.obsidian/plugins/leathercase-thesaurus/`, then enable *Leathercase Thesaurus* under Settings → Community plugins.
 
-**Beta via [BRAT](https://github.com/TfTHacker/obsidian42-brat):** add `amancioandre/creative-thesaurus`.
+**Beta via [BRAT](https://github.com/TfTHacker/obsidian42-brat):** add `Leathercase/thesaurus`.
 
 **From source:** `npm install && npm run build`, then `npm run install:vault -- /path/to/vault`.
 

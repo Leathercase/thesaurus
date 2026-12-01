@@ -1,6 +1,6 @@
 # Leathercase Thesaurus
 
-[![CI](https://github.com/amancioandre/creative-thesaurus/actions/workflows/ci.yml/badge.svg)](https://github.com/amancioandre/creative-thesaurus/actions/workflows/ci.yml) [![Docs](https://img.shields.io/badge/docs-amancioandre.github.io-blue)](https://amancioandre.github.io/creative-thesaurus/) ![MIT](https://img.shields.io/badge/license-MIT-green)
+[![CI](https://github.com/Leathercase/thesaurus/actions/workflows/ci.yml/badge.svg)](https://github.com/Leathercase/thesaurus/actions/workflows/ci.yml) [![Docs](https://img.shields.io/badge/docs-leathercase.github.io-blue)](https://leathercase.github.io/thesaurus/) ![MIT](https://img.shields.io/badge/license-MIT-green)
 
 A command-line-like thesaurus for creative writers in [Obsidian](https://obsidian.md). Type `/thesaurus::` and a word or phrase in the middle of a sentence, pause, and a box opens under it with synonyms, other ways to say it, antonyms and related words. Pick one with the arrows and Enter (or a click) and the whole command is replaced by your choice. Every call goes into a history you can open in the right-side pane.
 
@@ -28,7 +28,7 @@ She closed the door /thesaurus::quietly
 - **Box.** Groups in a fixed order — translations, synonyms, other ways to say it, antonyms, related — each capped. `↑`/`↓` walk the list, `Enter` inserts, `Esc` closes (it stays closed until the query changes). A click inserts too. Insertion replaces the whole command, trigger included. While the box has words, these keys are its own, even with Vim mode or other plugins that bind them.
 - **Command palette.** *Look up at cursor* runs immediately on the typed command, else on the selection, else on the word under the cursor — and replaces that word on pick.
 - **History pane.** *Open thesaurus history* (or the ribbon icon): every command call, newest first, with what you picked and the note it was typed in. Click an entry to run it again in the pane (not recorded again); click a suggestion there to insert it at the cursor; type in the filter box and press Enter to look up anything.
-- **Where did that word come from?** Hover a word you inserted, in the note: a box shows the term you looked up, when, and every other place that word appears in the note (click to jump). Hover an entry in the history pane: the same, across the notes of **the story** — the [Creative Writer](https://github.com/amancioandre/creative-writer) project the note belongs to (a folder declared by a note with `writing-target` or `story: true`; `creative-writer: false` keeps memos and research out). Outside any project: the note itself plus notes marked `creative-writer: true`. *Search in* can widen this to the vault. The pane's **This story** toggle filters the history the same way.
+- **Where did that word come from?** Hover a word you inserted, in the note: a box shows the term you looked up, when, and every other place that word appears in the note (click to jump). Hover an entry in the history pane: the same, across the notes of **the story** — the Creative Writer project the note belongs to (a folder declared by a note with `writing-target` or `story: true`; `creative-writer: false` keeps memos and research out). Outside any project: the note itself plus notes marked `creative-writer: true`. *Search in* can widen this to the vault. The pane's **This story** toggle filters the history the same way.
 - **Cache.** Every complete answer is kept in `.obsidian/plugins/leathercase-thesaurus/cache.json` (2000 most recent), so the same word is instant next time and next session — a different model or language is a different entry, and so is a different sentence when Claude Code reads it (the sentence itself is never stored). An answer with a failed source is shown but not cached. *Clear cached answers* forgets them.
 - **Nothing in your vault.** History and cache live in the plugin folder, out of the file explorer and search. If you would rather have the history as a note that syncs with your manuscript, switch *History as a vault note* on.
 
@@ -74,10 +74,10 @@ Datamuse receives the word or phrase you look up and nothing else. The local mod
 
 ## Support
 
-Bug reports and ideas: [GitHub issues](https://github.com/amancioandre/creative-thesaurus/issues). Two minutes on how it is going for you: [the feedback form](https://tally.so/r/obJ6AN). News of the Creative Suite, roughly one letter per release: [the newsletter on Substack](https://andramnc.substack.com).
+Bug reports and ideas: [GitHub issues](https://github.com/Leathercase/thesaurus/issues). Two minutes on how it is going for you: [the feedback form](https://tally.so/r/obJ6AN).
 
 ## Contributing
 
 Build, test and the Clean Architecture layout are in [docs/development](docs/development/architecture.md). Short version: `npm install && npm run build`, `npm test`. Live tests against the real services: `npm run test:live`.
 
-Full documentation: [amancioandre.github.io/creative-thesaurus](https://amancioandre.github.io/creative-thesaurus/). Sibling project, same conventions: [Creative Writer](https://github.com/amancioandre/creative-writer). MIT.
+Full documentation: [leathercase.github.io/thesaurus](https://leathercase.github.io/thesaurus/). Sibling project, same conventions: Creative Writer. MIT.

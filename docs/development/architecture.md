@@ -1,6 +1,6 @@
 # Architecture
 
-Same rules as the sibling plugin, [Creative Writer](https://github.com/amancioandre/creative-writer): Clean Architecture with DDD naming, test-first, `main.ts` as a composition root with no logic.
+Same rules as the sibling plugin, Creative Writer: Clean Architecture with DDD naming, test-first, `main.ts` as a composition root with no logic.
 
 ## The rule
 

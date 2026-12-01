@@ -14,7 +14,7 @@ hero:
       link: /guide/getting-started
     - theme: alt
       text: GitHub
-      link: https://github.com/amancioandre/creative-thesaurus
+      link: https://github.com/Leathercase/thesaurus
 
 features:
   - title: Command-line-like
