@@ -15,11 +15,11 @@ function fakeAdapter() {
 describe("AdapterJsonFile", () => {
   it("is null when missing or unreadable, round-trips otherwise", async () => {
     const { adapter, files } = fakeAdapter();
-    const f = new AdapterJsonFile(adapter, ".obsidian/plugins/creative-thesaurus/x.json");
+    const f = new AdapterJsonFile(adapter, ".obsidian/plugins/leathercase-thesaurus/x.json");
     expect(await f.read()).toBeNull();
     await f.write({ a: 1 });
     expect(await f.read()).toEqual({ a: 1 });
-    files.set(".obsidian/plugins/creative-thesaurus/x.json", "{broken");
+    files.set(".obsidian/plugins/leathercase-thesaurus/x.json", "{broken");
     expect(await f.read()).toBeNull();
   });
 });
@@ -27,16 +27,16 @@ describe("AdapterJsonFile", () => {
 describe("plugin-folder repositories", () => {
   it("keep the history in history.json, invisible to the vault", async () => {
     const { adapter, files } = fakeAdapter();
-    const repo = new AdapterHistoryRepository(new AdapterJsonFile(adapter, "cfg/plugins/creative-thesaurus/history.json"));
+    const repo = new AdapterHistoryRepository(new AdapterJsonFile(adapter, "cfg/plugins/leathercase-thesaurus/history.json"));
     expect(await repo.load()).toEqual(EMPTY_HISTORY);
     const h = appendEntry(EMPTY_HISTORY, { at: "2026-08-29T10:00:00.000Z", query: "quiet", note: "", sources: ["d"], count: 1 }, 10);
     await repo.save(h);
-    expect([...files.keys()]).toEqual(["cfg/plugins/creative-thesaurus/history.json"]);
+    expect([...files.keys()]).toEqual(["cfg/plugins/leathercase-thesaurus/history.json"]);
     expect(await repo.load()).toEqual(h);
   });
   it("keep answers in cache.json", async () => {
     const { adapter } = fakeAdapter();
-    const repo = new AdapterCacheRepository(new AdapterJsonFile(adapter, "cfg/plugins/creative-thesaurus/cache.json"));
+    const repo = new AdapterCacheRepository(new AdapterJsonFile(adapter, "cfg/plugins/leathercase-thesaurus/cache.json"));
     expect(await repo.load()).toEqual(EMPTY_CACHE);
     const c = touchCache(EMPTY_CACHE, "k", { query: parseQuery("quiet")!, groups: [], notes: [], sources: ["d"], errors: [] }, "2026-08-29T10:00:00.000Z");
     await repo.save(c);

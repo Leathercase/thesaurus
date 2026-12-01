@@ -6,7 +6,7 @@ import { EMPTY_HISTORY, normalizeHistory, type History } from "./History";
  * readable list, then one JSON block that is the source of truth.
  * Markdown is the one file type every sync method carries.
  */
-export const HISTORY_FLAG = "creative-thesaurus-history";
+export const HISTORY_FLAG = "leathercase-thesaurus-history";
 export const HISTORY_VERSION = 1;
 
 export function serializeHistoryNote(h: History): string {
@@ -15,7 +15,7 @@ export function serializeHistoryNote(h: History): string {
     "---",
     `${HISTORY_FLAG}: ${HISTORY_VERSION}`,
     "---",
-    "Creative Thesaurus history: every `/thesaurus::` call, newest first. Kept as a note so it syncs with the vault. The list is for reading; the JSON block below is what the plugin reads. Deleting the note starts afresh.",
+    "Leathercase Thesaurus history: every `/thesaurus::` call, newest first. Kept as a note so it syncs with the vault. The list is for reading; the JSON block below is what the plugin reads. Deleting the note starts afresh.",
     "",
     ...(lines.length ? lines : ["_No lookups yet._"]),
     "",

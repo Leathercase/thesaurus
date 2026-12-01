@@ -65,7 +65,7 @@ export const DEFAULT_DATAMUSE: DatamuseSettings = { enabled: true, apiKey: "" };
 export const DEFAULT_OLLAMA: OllamaSettings = { enabled: false, url: "http://localhost:11434", model: "qwen2.5:7b" };
 export const DEFAULT_CLAUDE_CODE: ClaudeCodeSettings = { enabled: false, executable: "", model: "sonnet", sendSentence: true, webSearch: true };
 export const DEFAULT_LANGUAGE: LanguageSettings = { writingIn: "English", explainIn: "" };
-export const DEFAULT_HISTORY: HistorySettings = { enabled: true, inVaultNote: false, notePath: "Creative Thesaurus/History.md", maxEntries: 500 };
+export const DEFAULT_HISTORY: HistorySettings = { enabled: true, inVaultNote: false, notePath: "Leathercase Thesaurus/History.md", maxEntries: 500 };
 
 export const DEFAULT_SETTINGS: PluginSettings = {
   enabled: true,

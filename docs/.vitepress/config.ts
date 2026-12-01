@@ -1,7 +1,7 @@
 import { defineConfig } from "vitepress";
 
 export default defineConfig({
-  title: "Creative Thesaurus",
+  title: "Leathercase Thesaurus",
   description: "An Obsidian plugin for creative writers: type /thesaurus::word, pause, pick from a floating box. Datamuse and/or a local model; a history pane scoped to the story.",
   base: "/creative-thesaurus/",
   lang: "en-GB",

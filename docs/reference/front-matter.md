@@ -8,7 +8,7 @@
 | `writing-scope: note` | …only that one note, not the folder. |
 | `creative-writer: false` | Keeps a note out of the story — memos, research, reviews. Never searched. |
 | `creative-writer: true` | Outside any project, marks a note as prose: searched along with the note itself. |
-| `creative-writer-*`, `creative-thesaurus-*` | A note a plugin wrote for itself (log, map, history). Never searched. |
+| `creative-writer-*`, `leathercase-thesaurus-*` (and `creative-thesaurus-*`, its name before the rename) | A note a plugin wrote for itself (log, map, history). Never searched. |
 
 A note belongs to the **innermost** project containing it: with `Novel/Novel.md` (`writing-target`) and `Novel/Part 2/Part.md` (`story: true`), a chapter in `Part 2` belongs to Part 2.
 

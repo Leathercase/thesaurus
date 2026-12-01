@@ -13,7 +13,7 @@ const notes = [
   { path: "Poems/Draft.md", frontmatter: {} },
   { path: "Journal/Today.md", frontmatter: { "creative-writer": true } },
   { path: "Recipes/Soup.md", frontmatter: {} },
-  { path: "Creative Thesaurus/History.md", frontmatter: { "creative-thesaurus-history": 1 } },
+  { path: "Leathercase Thesaurus/History.md", frontmatter: { "leathercase-thesaurus-history": 1 } },
 ];
 
 describe("StoryScope", () => {
@@ -31,6 +31,7 @@ describe("StoryScope", () => {
     expect(isPluginDataNote(notes[4]!.frontmatter)).toBe(true);
     expect(isPluginDataNote(notes[11]!.frontmatter)).toBe(true);
     expect(isPluginDataNote({ "creative-writer": true })).toBe(false);
+    expect(isPluginDataNote({ "creative-thesaurus-history": 1 })).toBe(true); // a history note written before the rename
   });
   it("assigns a path to the innermost project", () => {
     const projects = ["Novel/", "Novel/Part 2/", "Poems/Ode.md"];

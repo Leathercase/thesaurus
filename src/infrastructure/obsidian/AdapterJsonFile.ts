@@ -6,7 +6,7 @@ export interface AdapterLike {
 }
 
 /**
- * One JSON file under `.obsidian/plugins/creative-thesaurus/` — out of the
+ * One JSON file under `.obsidian/plugins/leathercase-thesaurus/` — out of the
  * file explorer, out of search, out of the writer's way. Obsidian Sync
  * carries it when "installed community plugins" sync is on; git carries it
  * unless `.obsidian` is ignored.

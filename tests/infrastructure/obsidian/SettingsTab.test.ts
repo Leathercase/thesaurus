@@ -1,21 +1,21 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { App, Plugin, Setting } from "obsidian";
-import { CreativeThesaurusSettingsTab } from "../../../src/infrastructure/obsidian/SettingsTab";
+import { LeathercaseThesaurusSettingsTab } from "../../../src/infrastructure/obsidian/SettingsTab";
 import { DEFAULT_SETTINGS, type PluginSettings } from "../../../src/domain/settings/Settings";
 
 const names = (items: unknown[]): string[] =>
   items.flatMap((i) => { const o = i as { name?: string; items?: unknown[] }; return o.items ? names(o.items) : o.name ? [o.name] : []; });
 
-describe("CreativeThesaurusSettingsTab", () => {
+describe("LeathercaseThesaurusSettingsTab", () => {
   let saved: PluginSettings[];
   let current: PluginSettings;
-  let tab: CreativeThesaurusSettingsTab;
+  let tab: LeathercaseThesaurusSettingsTab;
 
   beforeEach(() => {
     Setting.created = [];
     saved = [];
     current = DEFAULT_SETTINGS;
-    tab = new CreativeThesaurusSettingsTab(new App(), new Plugin(), { current: () => current, update: async (s) => { saved.push(s); current = s; }, configDir: () => ".obsidian-custom" });
+    tab = new LeathercaseThesaurusSettingsTab(new App(), new Plugin(), { current: () => current, update: async (s) => { saved.push(s); current = s; }, configDir: () => ".obsidian-custom" });
   });
 
   describe("declarative definitions (Obsidian ≥ 1.13)", () => {
@@ -25,7 +25,7 @@ describe("CreativeThesaurusSettingsTab", () => {
     it("warns that the key is stored in plaintext, naming the config folder", () => {
       const key = (tab.getSettingDefinitions() as Array<{ items?: Array<{ name: string; desc: string }> }>).flatMap((d) => d.items ?? []).find((d) => d.name === "Datamuse API key")!;
       expect(key.desc).toContain("PLAINTEXT");
-      expect(key.desc).toContain(".obsidian-custom/plugins/creative-thesaurus/data.json");
+      expect(key.desc).toContain(".obsidian-custom/plugins/leathercase-thesaurus/data.json");
     });
     it("tells the writer what Claude Code sends to Anthropic and that it uses their plan", () => {
       const items = (tab.getSettingDefinitions() as Array<{ items?: Array<{ name: string; desc: string }> }>).flatMap((d) => d.items ?? []);
@@ -39,7 +39,7 @@ describe("CreativeThesaurusSettingsTab", () => {
       expect(tab.getControlValue("ollama.model")).toBe("qwen2.5:7b");
       expect(tab.getControlValue("language.writingIn")).toBe("English");
       expect(tab.getControlValue("triggersText")).toBe("/thesaurus::\n/th::");
-      expect(tab.getControlValue("history.notePathText")).toBe("Creative Thesaurus/History.md");
+      expect(tab.getControlValue("history.notePathText")).toBe("Leathercase Thesaurus/History.md");
       expect(tab.getControlValue("nope.nope")).toBeUndefined();
     });
     it("writes values immutably through dotted keys", async () => {

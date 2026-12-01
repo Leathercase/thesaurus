@@ -2,7 +2,7 @@
 
 Same process as the sibling plugin.
 
-- `manifest.json` — `id` (`creative-thesaurus`, must never change), `version`, `minAppVersion`, `isDesktopOnly: true`.
+- `manifest.json` — `id` (`leathercase-thesaurus`, must never change again; it was `creative-thesaurus` until the rename, and the plugin copies that folder's `data.json`, `history.json` and `cache.json` on first load), `version`, `minAppVersion`, `isDesktopOnly: true`.
 - `versions.json` — plugin version → minimum app version; updated by `npm version`.
 - Build: `npm run build` → `main.js` (gitignored; attached to releases, not committed).
 - Guidelines: no `innerHTML` with untrusted content, no default hotkeys, sentence-case settings, no `console.log`, network only through `requestUrl` (Datamuse, Ollama).

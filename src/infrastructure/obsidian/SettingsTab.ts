@@ -25,7 +25,7 @@ const SCOPE_DESC = "Where \"where else does this word appear\" looks, on hover i
  * the app and indexed for settings search) and read/written through dotted
  * keys. Older app versions fall back to the imperative renderer below.
  */
-export class CreativeThesaurusSettingsTab extends PluginSettingTab {
+export class LeathercaseThesaurusSettingsTab extends PluginSettingTab {
   constructor(app: App, plugin: Plugin, private readonly port: SettingsPort) {
     super(app, plugin);
   }
@@ -79,7 +79,7 @@ export class CreativeThesaurusSettingsTab extends PluginSettingTab {
         items: [
           { name: "Keep a history", desc: "Record every command call (and what you picked), shown in the history pane. Kept in the plugin folder, out of the file explorer.", control: { type: "toggle", key: "history.enabled" } },
           { name: "History as a vault note", desc: "Keep the history as a Markdown note in the vault instead — visible in the file explorer, synced with your notes. Reload after switching.", control: { type: "toggle", key: "history.inVaultNote" } },
-          { name: "History note", desc: "Vault-relative path of that note. Takes effect at the next save; reload to read from a new path.", control: { type: "text", key: "history.notePathText", placeholder: "Creative Thesaurus/History.md" } },
+          { name: "History note", desc: "Vault-relative path of that note. Takes effect at the next save; reload to read from a new path.", control: { type: "text", key: "history.notePathText", placeholder: "Leathercase Thesaurus/History.md" } },
           { name: "Entries kept", desc: "Oldest entries are dropped beyond this.", control: { type: "slider", key: "history.maxEntries", min: MAX_ENTRIES_RANGE[0], max: MAX_ENTRIES_RANGE[1], step: MAX_ENTRIES_RANGE[2] } },
         ],
       },
@@ -167,13 +167,13 @@ export class CreativeThesaurusSettingsTab extends PluginSettingTab {
     new Setting(containerEl).setName("History as a vault note").setDesc("Keep the history as a Markdown note in the vault instead. Reload after switching.")
       .addToggle((t) => t.setValue(s.history.inVaultNote).onChange((v) => history({ inVaultNote: v })));
     new Setting(containerEl).setName("History note").setDesc("Vault-relative path of the note that keeps the history.")
-      .addText((t) => t.setPlaceholder("Creative Thesaurus/History.md").setValue(s.history.notePath).onChange((v) => { const p = normalizeNotePath(v); if (p) void history({ notePath: p }); }));
+      .addText((t) => t.setPlaceholder("Leathercase Thesaurus/History.md").setValue(s.history.notePath).onChange((v) => { const p = normalizeNotePath(v); if (p) void history({ notePath: p }); }));
     new Setting(containerEl).setName("Entries kept")
       .addSlider((sl) => sl.setLimits(MAX_ENTRIES_RANGE[0], MAX_ENTRIES_RANGE[1], MAX_ENTRIES_RANGE[2]).setValue(s.history.maxEntries).onChange((v) => history({ maxEntries: v })));
   }
 
   private keyWarning(): string {
-    return `Stored in PLAINTEXT in this vault's ${this.port.configDir()}/plugins/creative-thesaurus/data.json. If the vault syncs, the key syncs with it.`;
+    return `Stored in PLAINTEXT in this vault's ${this.port.configDir()}/plugins/leathercase-thesaurus/data.json. If the vault syncs, the key syncs with it.`;
   }
 }
 

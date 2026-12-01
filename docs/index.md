@@ -2,12 +2,12 @@
 layout: home
 
 hero:
-  name: Creative Thesaurus
+  name: Leathercase Thesaurus
   text: A thesaurus you type, not open.
   tagline: /thesaurus::word in the middle of a sentence, a pause, a box under it. Pick, and the command becomes the word. Every call kept in a history scoped to the story you are writing.
   image:
     src: /favicon.svg
-    alt: Creative Thesaurus
+    alt: Leathercase Thesaurus
   actions:
     - theme: brand
       text: Get started

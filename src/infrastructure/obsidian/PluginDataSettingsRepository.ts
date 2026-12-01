@@ -2,7 +2,7 @@ import type { Plugin } from "obsidian";
 import type { SettingsRepository } from "../../application/ports/SettingsRepository";
 import { normalizeSettings, type PluginSettings } from "../../domain/settings/Settings";
 
-/** Persists settings in `.obsidian/plugins/creative-thesaurus/data.json`. */
+/** Persists settings in `.obsidian/plugins/leathercase-thesaurus/data.json`. */
 export class PluginDataSettingsRepository implements SettingsRepository {
   constructor(private readonly plugin: Plugin) {}
 

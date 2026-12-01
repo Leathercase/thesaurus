@@ -3,7 +3,7 @@ import process from "process";
 import { builtinModules } from "node:module";
 
 const banner = `/*
-Creative Thesaurus — an Obsidian plugin.
+Leathercase Thesaurus — an Obsidian plugin.
 Bundled by esbuild; source lives in src/. See README.md.
 */
 `;

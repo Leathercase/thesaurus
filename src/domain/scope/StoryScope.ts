@@ -5,7 +5,8 @@
  *   writing-target: 50000   or   story: true     declares the note's folder a project (the story);
  *   writing-scope: note                          makes that one note the project instead;
  *   creative-writer: false                       keeps a note (memo, research, review) out of it;
- *   creative-writer-*: …                         marks a note the other plugin wrote for itself.
+ *   creative-writer-*: …                         marks a note the other plugin wrote for itself
+ *   leathercase-thesaurus-*: …                   (and this one, creative-thesaurus-* before its rename).
  *
  * A note belongs to the innermost project whose scope contains it.
  */
@@ -43,7 +44,8 @@ export function creativeWriterFlag(frontmatter: unknown): boolean | null {
 
 /** A note some plugin wrote for itself — a log, a map, a history — never prose. */
 export function isPluginDataNote(frontmatter: unknown): boolean {
-  return Object.keys(fm(frontmatter)).some((k) => /^creative-(writer|thesaurus)-/.test(k));
+  // creative-thesaurus-* is this plugin's name before it became Leathercase Thesaurus; notes written then keep it.
+  return Object.keys(fm(frontmatter)).some((k) => /^(creative-(writer|thesaurus)|leathercase-thesaurus)-/.test(k));
 }
 
 /** The innermost project a path belongs to, or null when it is outside every story. */

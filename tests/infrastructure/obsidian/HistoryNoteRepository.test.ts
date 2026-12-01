@@ -20,14 +20,14 @@ export function fakeVault() {
 
 describe("HistoryNoteRepository", () => {
   it("is empty when there is no note", async () => {
-    expect(await new HistoryNoteRepository(vaultNoteIO(fakeVault().vault), () => "Creative Thesaurus/History.md").load()).toEqual(EMPTY_HISTORY);
+    expect(await new HistoryNoteRepository(vaultNoteIO(fakeVault().vault), () => "Leathercase Thesaurus/History.md").load()).toEqual(EMPTY_HISTORY);
   });
   it("saves into a note, creating parent folders, and reads it back; later saves modify", async () => {
     const { vault, files, folders } = fakeVault();
-    const repo = new HistoryNoteRepository(vaultNoteIO(vault), () => "Creative Thesaurus/Logs/History.md");
+    const repo = new HistoryNoteRepository(vaultNoteIO(vault), () => "Leathercase Thesaurus/Logs/History.md");
     await repo.save(history);
-    expect([...folders]).toEqual(["Creative Thesaurus", "Creative Thesaurus/Logs"]);
-    expect(files.get("Creative Thesaurus/Logs/History.md")).toContain("creative-thesaurus-history: 1");
+    expect([...folders]).toEqual(["Leathercase Thesaurus", "Leathercase Thesaurus/Logs"]);
+    expect(files.get("Leathercase Thesaurus/Logs/History.md")).toContain("leathercase-thesaurus-history: 1");
     expect(await repo.load()).toEqual(history);
     await repo.save(EMPTY_HISTORY);
     expect(await repo.load()).toEqual(EMPTY_HISTORY);
@@ -35,9 +35,9 @@ describe("HistoryNoteRepository", () => {
   });
   it("keeps a parent folder the index does not know yet instead of failing the write", async () => {
     const { vault, files } = fakeVault();
-    const strict: VaultLike = { ...vault, createFolder: async (p) => { if (p === "Creative Thesaurus") throw new Error("Folder already exists."); await vault.createFolder(p); } };
-    await new HistoryNoteRepository(vaultNoteIO(strict), () => "Creative Thesaurus/History.md").save(history);
-    expect(files.has("Creative Thesaurus/History.md")).toBe(true);
+    const strict: VaultLike = { ...vault, createFolder: async (p) => { if (p === "Leathercase Thesaurus") throw new Error("Folder already exists."); await vault.createFolder(p); } };
+    await new HistoryNoteRepository(vaultNoteIO(strict), () => "Leathercase Thesaurus/History.md").save(history);
+    expect(files.has("Leathercase Thesaurus/History.md")).toBe(true);
     const broken: VaultLike = { ...vault, createFolder: async () => { throw new Error("EACCES"); } };
     await expect(new HistoryNoteRepository(vaultNoteIO(broken), () => "Locked/History.md").save(history)).rejects.toThrow("EACCES");
   });

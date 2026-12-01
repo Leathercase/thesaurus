@@ -16,7 +16,7 @@ export interface Search {
   readonly notes: readonly NoteHits[];
 }
 
-export const HISTORY_VIEW_TYPE = "creative-thesaurus-history";
+export const HISTORY_VIEW_TYPE = "leathercase-thesaurus-history";
 
 export interface HistorySource {
   history(): History;

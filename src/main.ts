@@ -5,6 +5,7 @@ import type { EditorView } from "@codemirror/view";
 import { datamuseApplies, DEFAULT_CLAUDE_CODE, type PluginSettings } from "./domain/settings/Settings";
 import type { SuggestionSource } from "./application/ports/SuggestionSource";
 import { LookupThesaurus } from "./application/use-cases/LookupThesaurus";
+import { carryOverData } from "./application/use-cases/CarryOverData";
 import { RecordLookup } from "./application/use-cases/RecordLookup";
 import { parseQuery } from "./domain/thesaurus/Query";
 import { DatamuseSource } from "./infrastructure/datamuse/DatamuseSource";
@@ -24,7 +25,7 @@ import { AdapterCacheRepository } from "./infrastructure/obsidian/AdapterCacheRe
 import { AdapterJsonFile } from "./infrastructure/obsidian/AdapterJsonFile";
 import type { HistoryRepository } from "./application/ports/HistoryRepository";
 import { vaultNoteIO } from "./infrastructure/obsidian/VaultNoteIO";
-import { CreativeThesaurusSettingsTab } from "./infrastructure/obsidian/SettingsTab";
+import { LeathercaseThesaurusSettingsTab } from "./infrastructure/obsidian/SettingsTab";
 import { HISTORY_VIEW_TYPE, HistoryView, type NoteHits, type Search } from "./infrastructure/obsidian/views/HistoryView";
 import { projectScopeOf, searchSet, storyOf, type NoteMeta } from "./domain/scope/StoryScope";
 import { provenanceTooltip } from "./infrastructure/codemirror/provenanceTooltip";
@@ -37,7 +38,7 @@ import { TFile } from "obsidian";
  * the adapters, injects them into the use cases, and registers the result
  * with Obsidian. No behaviour lives here — only wiring.
  */
-export default class CreativeThesaurusPlugin extends Plugin {
+export default class LeathercaseThesaurusPlugin extends Plugin {
   private current!: PluginSettings;
   private readonly settingsCompartment = new Compartment();
   private settingsRepo!: PluginDataSettingsRepository;
@@ -45,6 +46,9 @@ export default class CreativeThesaurusPlugin extends Plugin {
   private lookup!: LookupThesaurus;
 
   async onload(): Promise<void> {
+    const pluginDir = `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
+    // Before Leathercase Thesaurus it was Creative Thesaurus: its settings, history and answers come along on first load.
+    await carryOverData(this.app.vault.adapter, `${this.app.vault.configDir}/plugins/${FORMER_ID}`, pluginDir, ["data.json", "history.json", "cache.json"]);
     this.settingsRepo = new PluginDataSettingsRepository(this);
     this.current = await this.settingsRepo.load();
 
@@ -69,7 +73,6 @@ export default class CreativeThesaurusPlugin extends Plugin {
     };
     // Answers and history live in the plugin folder, not in notes: nothing of the plugin's shows in the file explorer
     // unless the writer asks for the history as a note.
-    const pluginDir = `${this.app.vault.configDir}/plugins/${this.manifest.id}`;
     this.lookup = new LookupThesaurus({ sources, maxPerGroup: () => this.current.maxPerGroup, store: new AdapterCacheRepository(new AdapterJsonFile(this.app.vault.adapter, `${pluginDir}/cache.json`)) });
 
     const historyFile = new AdapterHistoryRepository(new AdapterJsonFile(this.app.vault.adapter, `${pluginDir}/history.json`));
@@ -93,7 +96,7 @@ export default class CreativeThesaurusPlugin extends Plugin {
           // One notice a minute is plenty; a dead Ollama would otherwise nag on every lookup (the box shows the error anyway).
           if (Date.now() - lastErrorAt < 60_000) return;
           lastErrorAt = Date.now();
-          new Notice(`creative-thesaurus: ${e instanceof Error ? e.message : String(e)}`, 6000);
+          new Notice(`leathercase-thesaurus: ${e instanceof Error ? e.message : String(e)}`, 6000);
         },
       }),
       provenanceTooltip({ picksFor: (word, path) => picksFor(this.history.current, word, path), pathOf: (state) => state.field(editorInfoField, false)?.file?.path ?? null }),
@@ -117,7 +120,7 @@ export default class CreativeThesaurusPlugin extends Plugin {
       },
       insert: (word) => {
         const md = this.app.workspace.getActiveViewOfType(MarkdownView);
-        if (!md) { new Notice("creative-thesaurus: open a note to insert into."); return; }
+        if (!md) { new Notice("leathercase-thesaurus: open a note to insert into."); return; }
         md.editor.replaceSelection(word);
         md.editor.focus();
       },
@@ -130,10 +133,10 @@ export default class CreativeThesaurusPlugin extends Plugin {
       reveal: (path, line, ch) => void this.reveal(path, line, ch),
     }));
     this.addCommand({ id: "open-history", name: "Open thesaurus history", callback: () => void this.openHistory() });
-    this.addCommand({ id: "clear-cache", name: "Clear cached answers", callback: () => void this.lookup.invalidate().then(() => new Notice("creative-thesaurus: cache cleared.")) });
+    this.addCommand({ id: "clear-cache", name: "Clear cached answers", callback: () => void this.lookup.invalidate().then(() => new Notice("leathercase-thesaurus: cache cleared.")) });
     this.addRibbonIcon("book-a", "Open thesaurus history", () => void this.openHistory());
 
-    this.addSettingTab(new CreativeThesaurusSettingsTab(this.app, this, {
+    this.addSettingTab(new LeathercaseThesaurusSettingsTab(this.app, this, {
       current: () => this.current,
       update: (next) => this.updateSettings(next),
       configDir: () => this.app.vault.configDir,
@@ -201,6 +204,9 @@ export default class CreativeThesaurusPlugin extends Plugin {
     });
   }
 }
+
+/** The plugin's id before it was renamed Leathercase Thesaurus. */
+const FORMER_ID = "creative-thesaurus";
 
 /** Keeps the last value built, rebuilding it only when its inputs change. */
 function memo<T>(): (inputs: unknown, build: () => T) => T {

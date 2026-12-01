@@ -2,7 +2,7 @@
 
 ## What goes where
 
-Everything is in the plugin folder, `<vault>/.obsidian/plugins/creative-thesaurus/`, out of the file explorer and search:
+Everything is in the plugin folder, `<vault>/.obsidian/plugins/leathercase-thesaurus/`, out of the file explorer and search:
 
 | File | Holds |
 |---|---|
@@ -10,7 +10,7 @@ Everything is in the plugin folder, `<vault>/.obsidian/plugins/creative-thesauru
 | `history.json` | The history: time, query, note, sources, count, pick. |
 | `cache.json` | Cached answers, 2000 most recently used. |
 
-Obsidian Sync carries them when "installed community plugins" sync is on; git carries them unless `.obsidian` is ignored. With *History as a vault note* on, the history is instead a Markdown note (`Creative Thesaurus/History.md` by default) with front matter `creative-thesaurus-history: 1`, a readable list, and one ```` ```json ```` block that is the source of truth.
+Obsidian Sync carries them when "installed community plugins" sync is on; git carries them unless `.obsidian` is ignored. With *History as a vault note* on, the history is instead a Markdown note (`Leathercase Thesaurus/History.md` by default) with front matter `leathercase-thesaurus-history: 1`, a readable list, and one ```` ```json ```` block that is the source of truth.
 
 ## What leaves your machine
 

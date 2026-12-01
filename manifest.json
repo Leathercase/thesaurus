@@ -1,6 +1,6 @@
 {
-  "id": "creative-thesaurus",
-  "name": "Creative Thesaurus",
+  "id": "leathercase-thesaurus",
+  "name": "Leathercase Thesaurus",
   "version": "0.1.0",
   "minAppVersion": "1.7.2",
   "description": "Type /thesaurus::word while writing and pick a synonym, alternative or antonym from a floating box. Datamuse, a local model (Ollama) or Claude Code, with translations from other languages; every lookup kept in a history pane.",

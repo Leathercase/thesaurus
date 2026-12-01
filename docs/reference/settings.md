@@ -50,5 +50,5 @@ Settings from 0.1 carry over: *Model: Local (Ollama)* becomes *Use Ollama* on, w
 |---|---|---|
 | Keep a history | on | Recorded in `history.json` in the plugin folder. |
 | History as a vault note | off | Keep it as a Markdown note instead — visible, synced with your notes. Reload after switching. |
-| History note | `Creative Thesaurus/History.md` | Path of that note. |
+| History note | `Leathercase Thesaurus/History.md` | Path of that note. |
 | Entries kept | 500 | 50–5000. |

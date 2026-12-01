@@ -2,7 +2,7 @@
 
 ## Install
 
-**Manual (until the plugin is in the community list):** download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/amancioandre/creative-thesaurus/releases) into `<vault>/.obsidian/plugins/creative-thesaurus/`, then enable *Creative Thesaurus* under Settings → Community plugins.
+**Manual (until the plugin is in the community list):** download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/amancioandre/creative-thesaurus/releases) into `<vault>/.obsidian/plugins/leathercase-thesaurus/`, then enable *Leathercase Thesaurus* under Settings → Community plugins.
 
 **Beta via [BRAT](https://github.com/TfTHacker/obsidian42-brat):** add `amancioandre/creative-thesaurus`.
 
@@ -43,7 +43,7 @@ Datamuse gives you words. A local model tells you which one: register, nuance, a
 ollama pull qwen2.5:7b
 ```
 
-Settings → Creative Thesaurus → *Use Ollama*. Set *Explain in* to your first language if you like — the words stay in the language you write in, the notes don't have to. See [Sources](/guide/sources).
+Settings → Leathercase Thesaurus → *Use Ollama*. Set *Explain in* to your first language if you like — the words stay in the language you write in, the notes don't have to. See [Sources](/guide/sources).
 
 ## Or use Claude Code
 

@@ -1,4 +1,4 @@
-# Creative Thesaurus
+# Leathercase Thesaurus
 
 [![CI](https://github.com/amancioandre/creative-thesaurus/actions/workflows/ci.yml/badge.svg)](https://github.com/amancioandre/creative-thesaurus/actions/workflows/ci.yml) [![Docs](https://img.shields.io/badge/docs-amancioandre.github.io-blue)](https://amancioandre.github.io/creative-thesaurus/) ![MIT](https://img.shields.io/badge/license-MIT-green)
 
@@ -29,7 +29,7 @@ She closed the door /thesaurus::quietly
 - **Command palette.** *Look up at cursor* runs immediately on the typed command, else on the selection, else on the word under the cursor — and replaces that word on pick.
 - **History pane.** *Open thesaurus history* (or the ribbon icon): every command call, newest first, with what you picked and the note it was typed in. Click an entry to run it again in the pane (not recorded again); click a suggestion there to insert it at the cursor; type in the filter box and press Enter to look up anything.
 - **Where did that word come from?** Hover a word you inserted, in the note: a box shows the term you looked up, when, and every other place that word appears in the note (click to jump). Hover an entry in the history pane: the same, across the notes of **the story** — the [Creative Writer](https://github.com/amancioandre/creative-writer) project the note belongs to (a folder declared by a note with `writing-target` or `story: true`; `creative-writer: false` keeps memos and research out). Outside any project: the note itself plus notes marked `creative-writer: true`. *Search in* can widen this to the vault. The pane's **This story** toggle filters the history the same way.
-- **Cache.** Every complete answer is kept in `.obsidian/plugins/creative-thesaurus/cache.json` (2000 most recent), so the same word is instant next time and next session — a different model or language is a different entry, and so is a different sentence when Claude Code reads it (the sentence itself is never stored). An answer with a failed source is shown but not cached. *Clear cached answers* forgets them.
+- **Cache.** Every complete answer is kept in `.obsidian/plugins/leathercase-thesaurus/cache.json` (2000 most recent), so the same word is instant next time and next session — a different model or language is a different entry, and so is a different sentence when Claude Code reads it (the sentence itself is never stored). An answer with a failed source is shown but not cached. *Clear cached answers* forgets them.
 - **Nothing in your vault.** History and cache live in the plugin folder, out of the file explorer and search. If you would rather have the history as a note that syncs with your manuscript, switch *History as a vault note* on.
 
 ## Sources
@@ -44,7 +44,7 @@ Use any of them together: answers are merged, a word two sources agree on ranks 
 
 ## Install
 
-**Manual / development:** `npm install && npm run build`, then `npm run install:vault -- /path/to/vault` (or set `OBSIDIAN_VAULT`) and enable *Creative Thesaurus* under Settings → Community plugins. Reload Obsidian after each build, or use the Hot Reload community plugin.
+**Manual / development:** `npm install && npm run build`, then `npm run install:vault -- /path/to/vault` (or set `OBSIDIAN_VAULT`) and enable *Leathercase Thesaurus* under Settings → Community plugins. Reload Obsidian after each build, or use the Hot Reload community plugin.
 
 **Local model:** install [Ollama](https://ollama.com), `ollama pull qwen2.5:7b`, then switch *Use Ollama* on in the plugin settings. A 7B model answers in a few seconds; smaller ones are faster and rougher.
 
@@ -66,7 +66,7 @@ Desktop only; editing mode (Source and Live Preview).
 | Use Claude Code / program / model | off / found automatically / `sonnet` | `sonnet`, `opus`, `haiku` or a full model name. |
 | Send the sentence / Allow web search | on / on | Apply once Claude Code is on. |
 | Writing in / Explain in | English / the writing language | Suggestions come in the writing language; a word typed in another language is translated into it. *Explain in* is the language of the notes. |
-| Keep a history / as a vault note / note / entries kept | on / off / `Creative Thesaurus/History.md` / 500 | Off = `history.json` in the plugin folder. |
+| Keep a history / as a vault note / note / entries kept | on / off / `Leathercase Thesaurus/History.md` / 500 | Off = `history.json` in the plugin folder. |
 
 ## Privacy
 
