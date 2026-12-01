@@ -2,13 +2,18 @@ import { MarkdownView, Notice, Plugin, editorInfoField, type WorkspaceLeaf } fro
 import { Compartment } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 
-import { datamuseApplies, type PluginSettings } from "./domain/settings/Settings";
+import { datamuseApplies, DEFAULT_CLAUDE_CODE, type PluginSettings } from "./domain/settings/Settings";
 import type { SuggestionSource } from "./application/ports/SuggestionSource";
 import { LookupThesaurus } from "./application/use-cases/LookupThesaurus";
 import { RecordLookup } from "./application/use-cases/RecordLookup";
 import { parseQuery } from "./domain/thesaurus/Query";
 import { DatamuseSource } from "./infrastructure/datamuse/DatamuseSource";
 import { OllamaThesaurusSource } from "./infrastructure/llm/OllamaThesaurusSource";
+import { ClaudeCodeThesaurusSource } from "./infrastructure/llm/ClaudeCodeThesaurusSource";
+import { findClaudeExecutable } from "./infrastructure/llm/findClaudeExecutable";
+import { NodeProcessRunner } from "./infrastructure/process/NodeProcessRunner";
+import { existsSync } from "fs";
+import { homedir, tmpdir } from "os";
 import { settingsFacet } from "./infrastructure/codemirror/settingsFacet";
 import { lookupNow, thesaurusExtension } from "./infrastructure/codemirror/thesaurusExtension";
 import { RequestUrlHttpClient } from "./infrastructure/obsidian/RequestUrlHttpClient";
@@ -44,17 +49,22 @@ export default class CreativeThesaurusPlugin extends Plugin {
     this.current = await this.settingsRepo.load();
 
     // Sources are resolved at call time, so a settings change takes effect on the next lookup without a reload.
+    // A model source is rebuilt only when its own settings change.
     const http = new RequestUrlHttpClient();
-    let ollama: { key: string; source: SuggestionSource } | null = null;
+    const runner = new NodeProcessRunner();
+    const ollama = memo<SuggestionSource>(), claude = memo<SuggestionSource>();
     const sources = (): SuggestionSource[] => {
       const out: SuggestionSource[] = [];
       const s = this.current;
       if (datamuseApplies(s)) out.push(new DatamuseSource(http, { apiKey: s.datamuse.apiKey }));
-      if (s.ollama.enabled) {
-        const key = `${s.ollama.url}|${s.ollama.model}|${s.language.writingIn}|${s.language.explainIn}`;
-        if (ollama?.key !== key) ollama = { key, source: new OllamaThesaurusSource(http, { baseUrl: s.ollama.url, model: s.ollama.model, ...s.language }) };
-        out.push(ollama.source);
-      }
+      if (s.ollama.enabled) out.push(ollama([s.ollama, s.language], () => new OllamaThesaurusSource(http, { baseUrl: s.ollama.url, model: s.ollama.model, ...s.language })));
+      if (s.claudeCode.enabled) out.push(claude([s.claudeCode, s.language], () => new ClaudeCodeThesaurusSource(runner, {
+        ...s.claudeCode,
+        ...s.language,
+        executable: findClaudeExecutable(s.claudeCode.executable, homedir(), process.platform, existsSync),
+        model: s.claudeCode.model || DEFAULT_CLAUDE_CODE.model,
+        cwd: tmpdir(),
+      })));
       return out;
     };
     // Answers and history live in the plugin folder, not in notes: nothing of the plugin's shows in the file explorer
@@ -190,6 +200,16 @@ export default class CreativeThesaurusPlugin extends Plugin {
       editor?.cm?.dispatch({ effects: this.settingsCompartment.reconfigure(settingsFacet.of(next)) });
     });
   }
+}
+
+/** Keeps the last value built, rebuilding it only when its inputs change. */
+function memo<T>(): (inputs: unknown, build: () => T) => T {
+  let last: { key: string; value: T } | null = null;
+  return (inputs, build) => {
+    const key = JSON.stringify(inputs);
+    if (last?.key !== key) last = { key, value: build() };
+    return last.value;
+  };
 }
 
 const pathOf = (view: EditorView): string => view.state.field(editorInfoField, false)?.file?.path ?? "";

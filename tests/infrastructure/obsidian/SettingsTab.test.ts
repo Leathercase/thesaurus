@@ -20,12 +20,19 @@ describe("CreativeThesaurusSettingsTab", () => {
 
   describe("declarative definitions (Obsidian ≥ 1.13)", () => {
     it("declares every setting with a searchable name", () => {
-      expect(names(tab.getSettingDefinitions())).toEqual(["Enabled", "Triggers", "Pause before looking up", "Suggestions per group", "Search in", "Use Datamuse", "Datamuse API key", "Use Ollama", "Ollama URL", "Ollama model", "Writing in", "Explain in", "Keep a history", "History as a vault note", "History note", "Entries kept"]);
+      expect(names(tab.getSettingDefinitions())).toEqual(["Enabled", "Triggers", "Pause before looking up", "Suggestions per group", "Search in", "Use Datamuse", "Datamuse API key", "Use Ollama", "Ollama URL", "Ollama model", "Use Claude Code", "Claude Code program", "Claude model", "Send the sentence", "Allow web search", "Writing in", "Explain in", "Keep a history", "History as a vault note", "History note", "Entries kept"]);
     });
     it("warns that the key is stored in plaintext, naming the config folder", () => {
       const key = (tab.getSettingDefinitions() as Array<{ items?: Array<{ name: string; desc: string }> }>).flatMap((d) => d.items ?? []).find((d) => d.name === "Datamuse API key")!;
       expect(key.desc).toContain("PLAINTEXT");
       expect(key.desc).toContain(".obsidian-custom/plugins/creative-thesaurus/data.json");
+    });
+    it("tells the writer what Claude Code sends to Anthropic and that it uses their plan", () => {
+      const items = (tab.getSettingDefinitions() as Array<{ items?: Array<{ name: string; desc: string }> }>).flatMap((d) => d.items ?? []);
+      const on = items.find((d) => d.name === "Use Claude Code")!;
+      expect(on.desc).toMatch(/Anthropic/);
+      expect(on.desc).toMatch(/plan/);
+      expect(items.find((d) => d.name === "Send the sentence")!.desc).toMatch(/Anthropic/);
     });
     it("reads values through dotted keys and the text views", () => {
       expect(tab.getControlValue("enabled")).toBe(true);
@@ -57,10 +64,15 @@ describe("CreativeThesaurusSettingsTab", () => {
     it("renders the same settings and saves through the same port", async () => {
       tab.display();
       const by = (name: string) => Setting.created.find((s) => s.name === name)!;
-      expect(Setting.created.map((s) => s.name)).toEqual(expect.arrayContaining(["Enabled", "Triggers", "Use Datamuse", "Use Ollama", "Ollama model", "Writing in", "Explain in", "Keep a history", "History note", "Entries kept"]));
+      expect(Setting.created.map((s) => s.name)).toEqual(expect.arrayContaining(["Enabled", "Triggers", "Use Datamuse", "Use Ollama", "Ollama model", "Use Claude Code", "Claude Code program", "Claude model", "Send the sentence", "Allow web search", "Writing in", "Explain in", "Keep a history", "History note", "Entries kept"]));
       await by("Enabled").toggle!.onChangeCb(false);
       await by("Use Ollama").toggle!.onChangeCb(true);
       await by("Writing in").text!.onChangeCb(" Português ");
+      await by("Use Claude Code").toggle!.onChangeCb(true);
+      await by("Claude model").text!.onChangeCb(" opus ");
+      await by("Claude Code program").text!.onChangeCb(" ~/bin/claude ");
+      await by("Allow web search").toggle!.onChangeCb(false);
+      await by("Send the sentence").toggle!.onChangeCb(false);
       await by("Triggers").text!.onChangeCb("/x::");
       await by("History note").text!.onChangeCb("h");
       await by("History as a vault note").toggle!.onChangeCb(true);
@@ -68,9 +80,10 @@ describe("CreativeThesaurusSettingsTab", () => {
       expect(current.enabled).toBe(false);
       expect(current.ollama.enabled).toBe(true);
       expect(current.language.writingIn).toBe("Português");
+      expect(current.claudeCode).toEqual({ enabled: true, executable: "~/bin/claude", model: "opus", sendSentence: false, webSearch: false });
       expect(current.triggers).toEqual(["/x::"]);
       expect(current.history).toMatchObject({ notePath: "h.md", maxEntries: 100, inVaultNote: true });
-      expect(saved).toHaveLength(7);
+      expect(saved).toHaveLength(12);
     });
   });
 });

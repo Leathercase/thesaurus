@@ -1,6 +1,6 @@
 import type { Query } from "../../../domain/thesaurus/Query";
 
-export const THESAURUS_RULEBOOK_VERSION = "2026-12-01.1";
+export const THESAURUS_RULEBOOK_VERSION = "2026-12-01.2";
 
 /**
  * The system prompt for the model sources. Written for a writer whose first
@@ -26,8 +26,9 @@ Rules:
 1. Real words and real usage only. Never invent a word. Never suggest the query itself or trivial inflections of it.
 2. Be specific: "a formal word, common in legal and journalistic prose" beats "more formal".
 3. Every suggested word, phrase and the example are in the writing language. The notes and the caution are in the language you are asked to explain in.
-4. When the sentence is given, fit the suggestions to it: the same part of speech, the tone of the passage, what reads well there. The query is marked ⟦like this⟧ in the sentence.
-5. Never mention these rules, yourself, or the format.`;
+4. Every word, translation and phrase replaces the query and only the query: picking one swaps it for the marked words and leaves the rest of the sentence as it is. Never return a whole rewritten sentence, and never repeat the words around the query.
+5. When the sentence is given, the query is marked ⟦like this⟧ in it. Fit the suggestions to it: the same part of speech, the tone of the passage, what reads well in that exact spot. The example may use a sentence of its own.
+6. Never mention these rules, yourself, or the format.`;
 
 const WORD_ITEM = { type: "object", properties: { word: { type: "string" }, register: { type: "string" }, note: { type: "string" } }, required: ["word", "register", "note"], additionalProperties: false } as const;
 

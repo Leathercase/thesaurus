@@ -27,3 +27,15 @@ export const MODEL_ANSWER = {
 };
 
 export const OLLAMA_OK = { model: "qwen2.5:7b", message: { role: "assistant", content: JSON.stringify(MODEL_ANSWER) }, done: true };
+
+/** Claude Code's `-p --output-format json --json-schema` answer, as printed by 2.1.333 on 2026-12-01 (usage fields trimmed). */
+export const claudeOk = (answer: unknown): string => JSON.stringify({
+  type: "result", subtype: "success", is_error: false, duration_ms: 1085, num_turns: 1,
+  result: JSON.stringify(answer), structured_output: answer, total_cost_usd: 0.0002657, terminal_reason: "completed",
+});
+
+/** What Claude Code 2.1.333 prints, exit code 1, when no account is signed in. */
+export const CLAUDE_NOT_LOGGED_IN = JSON.stringify({
+  type: "result", subtype: "success", is_error: true, num_turns: 1, result: "Not logged in · Please run /login",
+  total_cost_usd: 0, terminal_reason: "api_error", api_error_status: null,
+});

@@ -11,6 +11,11 @@ export interface SettingsPort {
 
 const SCOPES: Record<SearchScope, string> = { story: "The note's story", vault: "The whole vault" };
 const OLLAMA_DESC = "A local language model adds what a word list cannot: the register of each synonym, the nuance that separates it from your word, natural rewordings, an example sentence and a caution about common mistakes. Everything stays on this machine.";
+const CLAUDE_DESC = "Ask the Claude Code installed on this computer, with the account it is signed in with: a stronger model, notes that fit how you use the word, and translations. The word (and the sentence, if you allow it) goes to Anthropic, and each lookup counts against your Claude plan. Runs with none of your own Claude Code setup: no CLAUDE.md, hooks, MCP servers or tools.";
+const CLAUDE_PROGRAM_DESC = "Path to the claude program. Empty: found in the usual install places (~/.local/bin/claude first). `which claude` in a terminal prints it.";
+const CLAUDE_MODEL_DESC = "sonnet, opus or haiku, or a full model name. Sonnet balances depth and speed; Opus is the most careful and the slowest.";
+const SENTENCE_DESC = "Send the sentence the word sits in (and the one before) to Anthropic, so the suggestions fit how you use it. Off: only the word is sent.";
+const WEB_DESC = "Let Claude search the web for how the word is really used before it answers. Slower, and it uses more of your plan.";
 const WRITING_IN_DESC = "The language you write in. Suggestions come in this language, and a word or phrase you type in another language is translated into it, with the sayings that fit best. Datamuse only knows English; the models follow this setting.";
 const EXPLAIN_IN_DESC = "The language the models write their notes in — Portuguese, Spanish, German… Empty: the writing language.";
 const SCOPE_DESC = "Where \"where else does this word appear\" looks, on hover in a note or in the history pane. The story is the Creative Writer project the note belongs to — the folder of a note with writing-target or story: true in its front matter; writing-scope: note narrows it to that note. Notes with creative-writer: false (memos, research) and plugin data notes are never searched. Outside every project: the note itself and notes marked creative-writer: true.";
@@ -47,6 +52,17 @@ export class CreativeThesaurusSettingsTab extends PluginSettingTab {
           { name: "Use Ollama", desc: OLLAMA_DESC, control: { type: "toggle", key: "ollama.enabled" } },
           { name: "Ollama URL", control: { type: "text", key: "ollama.url", placeholder: "http://localhost:11434" } },
           { name: "Ollama model", desc: "Any chat model you have pulled. qwen2.5:7b answers in a few seconds and follows the JSON format well.", control: { type: "text", key: "ollama.model", placeholder: "qwen2.5:7b" } },
+        ],
+      },
+      {
+        type: "group",
+        heading: "Claude Code",
+        items: [
+          { name: "Use Claude Code", desc: CLAUDE_DESC, control: { type: "toggle", key: "claudeCode.enabled" } },
+          { name: "Claude Code program", desc: CLAUDE_PROGRAM_DESC, control: { type: "text", key: "claudeCode.executable", placeholder: "(found automatically)" } },
+          { name: "Claude model", desc: CLAUDE_MODEL_DESC, control: { type: "text", key: "claudeCode.model", placeholder: "sonnet" } },
+          { name: "Send the sentence", desc: SENTENCE_DESC, control: { type: "toggle", key: "claudeCode.sendSentence" } },
+          { name: "Allow web search", desc: WEB_DESC, control: { type: "toggle", key: "claudeCode.webSearch" } },
         ],
       },
       {
@@ -97,6 +113,7 @@ export class CreativeThesaurusSettingsTab extends PluginSettingTab {
     const s = this.port.current();
     const set = (patch: Partial<PluginSettings>) => this.port.update({ ...this.port.current(), ...patch });
     const ollama = (patch: Partial<PluginSettings["ollama"]>) => set({ ollama: { ...this.port.current().ollama, ...patch } });
+    const claude = (patch: Partial<PluginSettings["claudeCode"]>) => set({ claudeCode: { ...this.port.current().claudeCode, ...patch } });
     const language = (patch: Partial<PluginSettings["language"]>) => set({ language: { ...this.port.current().language, ...patch } });
     const history = (patch: Partial<PluginSettings["history"]>) => set({ history: { ...this.port.current().history, ...patch } });
 
@@ -125,6 +142,18 @@ export class CreativeThesaurusSettingsTab extends PluginSettingTab {
       .addText((t) => t.setPlaceholder("http://localhost:11434").setValue(s.ollama.url).onChange((v) => ollama({ url: v.trim() })));
     new Setting(containerEl).setName("Ollama model").setDesc("Any chat model you have pulled.")
       .addText((t) => t.setPlaceholder("qwen2.5:7b").setValue(s.ollama.model).onChange((v) => ollama({ model: v.trim() })));
+
+    new Setting(containerEl).setName("Claude Code").setHeading();
+    new Setting(containerEl).setName("Use Claude Code").setDesc(CLAUDE_DESC)
+      .addToggle((t) => t.setValue(s.claudeCode.enabled).onChange((v) => claude({ enabled: v })));
+    new Setting(containerEl).setName("Claude Code program").setDesc(CLAUDE_PROGRAM_DESC)
+      .addText((t) => t.setPlaceholder("(found automatically)").setValue(s.claudeCode.executable).onChange((v) => claude({ executable: v.trim() })));
+    new Setting(containerEl).setName("Claude model").setDesc(CLAUDE_MODEL_DESC)
+      .addText((t) => t.setPlaceholder("sonnet").setValue(s.claudeCode.model).onChange((v) => claude({ model: v.trim() })));
+    new Setting(containerEl).setName("Send the sentence").setDesc(SENTENCE_DESC)
+      .addToggle((t) => t.setValue(s.claudeCode.sendSentence).onChange((v) => claude({ sendSentence: v })));
+    new Setting(containerEl).setName("Allow web search").setDesc(WEB_DESC)
+      .addToggle((t) => t.setValue(s.claudeCode.webSearch).onChange((v) => claude({ webSearch: v })));
 
     new Setting(containerEl).setName("Language").setHeading();
     new Setting(containerEl).setName("Writing in").setDesc(WRITING_IN_DESC)
