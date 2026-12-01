@@ -3,7 +3,7 @@
   "name": "Creative Thesaurus",
   "version": "0.1.0",
   "minAppVersion": "1.7.2",
-  "description": "Type /thesaurus::word while writing and pick a synonym, alternative or antonym from a floating box. Datamuse and/or a local model; every lookup kept in a history pane.",
+  "description": "Type /thesaurus::word while writing and pick a synonym, alternative or antonym from a floating box. Datamuse, a local model (Ollama) or Claude Code, with translations from other languages; every lookup kept in a history pane.",
   "author": "André Amnc",
   "isDesktopOnly": true,
   "authorUrl": "https://github.com/amancioandre"

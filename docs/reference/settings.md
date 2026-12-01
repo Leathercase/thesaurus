@@ -15,14 +15,34 @@
 | Use Datamuse | on | |
 | Datamuse API key | empty | Not needed today. Stored in plaintext in `data.json`. |
 
-## Local model
+Datamuse is skipped when *Writing in* is not English.
+
+## Ollama (local model)
 
 | Setting | Default | Notes |
 |---|---|---|
-| Model | Off | *Local (Ollama)*. |
+| Use Ollama | off | |
 | Ollama URL | `http://localhost:11434` | |
 | Ollama model | `qwen2.5:7b` | Any chat model you have pulled. |
-| Explain in | English | Language of the notes, example and caution. Words stay English. |
+
+## Claude Code
+
+| Setting | Default | Notes |
+|---|---|---|
+| Use Claude Code | off | Runs the `claude` program on this computer with its signed-in account. Counts against your Claude plan. |
+| Claude Code program | empty | Empty: found in the usual install places. Otherwise the output of `which claude`. `~` is expanded. |
+| Claude model | `sonnet` | `sonnet`, `opus`, `haiku` or a full model name. |
+| Send the sentence | on | The sentence around the word goes to Anthropic with it. Off: only the word. |
+| Allow web search | on | Slower; uses more of your plan. |
+
+## Language
+
+| Setting | Default | Notes |
+|---|---|---|
+| Writing in | English | The language of the suggestions; a word typed in another language is translated into it. |
+| Explain in | empty | Language of the notes, example and caution. Empty: the writing language. |
+
+Settings from 0.1 carry over: *Model: Local (Ollama)* becomes *Use Ollama* on, with its URL, model and *Explain in*.
 
 ## History
 

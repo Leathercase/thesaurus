@@ -4,7 +4,7 @@ Same rules as the sibling plugin, [Creative Writer](https://github.com/amancioan
 
 ## The rule
 
-Dependencies point inward. `domain` imports nothing from outside itself. `application` imports `domain`. `infrastructure` imports both and is the only layer that knows CodeMirror, Obsidian, Datamuse or Ollama exist. `main.ts` wires them together.
+Dependencies point inward. `domain` imports nothing from outside itself. `application` imports `domain`. `infrastructure` imports both and is the only layer that knows CodeMirror, Obsidian, Datamuse, Ollama, Claude Code or Node's `child_process` exist. `main.ts` wires them together.
 
 ```bash
 grep -rn 'from "@codemirror\|from "obsidian' src/domain src/application   # → nothing
@@ -19,7 +19,8 @@ grep -rn 'from "@codemirror\|from "obsidian' src/domain src/application   # → 
 | **Query** | The tidied text of a command: whitespace collapsed, edge punctuation dropped, a lowercase `key` for caching and history. Word or phrase. | `domain/thesaurus/Query.ts` |
 | **Suggestion** | One candidate: word, kind, source, score, optional note and part of speech. | `domain/thesaurus/Suggestion.ts` |
 | **Kind** | How a suggestion relates to the query: synonym, alternative (another way to say it), antonym, related. Groups render in that order. | `SUGGESTION_KINDS` |
-| **Source** | Anything that answers a query: Datamuse, a local model. A port. | `application/ports/SuggestionSource.ts` |
+| **Source** | Anything that answers a query: Datamuse, a local model, Claude Code. A port. One that reads the sentence says so (`usesSentence`) and gets a cache entry per sentence. | `application/ports/SuggestionSource.ts` |
+| **Sentence** | The sentence a query sits in and the one before, the query marked ⟦like this⟧. Carried on the query, never stored. | `domain/text/Sentence.ts` |
 | **Lookup result** | Merged groups, free-text notes (example, caution), which sources answered, which failed. | `domain/thesaurus/Suggestion.ts` |
 | **Target** | Where a result's pick goes: the typed command, or the selection / word the explicit command was run on. | `infrastructure/codemirror/commandAtCursor.ts` |
 | **Provenance** | For a word in the text: the history entries whose pick it is (`picksFor`) and where else the word occurs (`findOccurrences`). Shown on hover in the editor (`provenanceTooltip`) and on hover in the history pane. | `domain/history/Provenance.ts`, `domain/text/Occurrences.ts` |
@@ -63,6 +64,7 @@ Invariants:
 |---|---|---|
 | `DatamuseSource` | `GET /words?rel_syn=` · `rel_ant` · `rel_trg` for a word (parallel), `ml=` for a phrase; `md=p` for parts of speech; `key=` when configured | `ml` is the fallback for a word with no strict relations. One call failing keeps the others. |
 | `OllamaThesaurusSource` | `POST /api/chat`, `format` = JSON schema, `temperature: 0` | System prompt in `prompts/thesaurusRulebook.ts`; the answer goes through `validateModelSuggestions` (domain) — strings only, capped, query dropped — before it becomes suggestions. |
+| `ClaudeCodeThesaurusSource` | `claude -p --output-format json --json-schema … --system-prompt <rulebook> --setting-sources "" --strict-mcp-config --no-session-persistence --tools ""` (or `WebSearch`, pre-approved), the user turn on stdin, through the `ProcessRunner` port (`NodeProcessRunner`: no shell, killed on timeout or abort) | Never `--bare`: it does not read the signed-in session. `findClaudeExecutable` looks in the install places a desktop app's PATH misses. Reads `structured_output`, falls back to the `result` text. Same rulebook and validation as Ollama. |
 
 `mergeSuggestions` normalises scores per source (Datamuse scores are in the millions, the model's are ranks), then sorts by how many sources agree, then score.
 

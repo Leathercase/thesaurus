@@ -1,7 +1,7 @@
 {
   "name": "creative-thesaurus",
   "version": "0.1.0",
-  "description": "A command-line-like thesaurus for creative writers in Obsidian: type /thesaurus::word and pick from a floating box. Datamuse and/or a local model.",
+  "description": "A command-line-like thesaurus for creative writers in Obsidian: type /thesaurus::word and pick from a floating box. Datamuse, Ollama or Claude Code.",
   "main": "main.js",
   "type": "module",
   "scripts": {

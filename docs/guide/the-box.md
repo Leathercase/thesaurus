@@ -17,7 +17,9 @@ Two spaces after the query tell the plugin you have moved on: the box closes and
 | `Esc` | Close. Stays closed until the query changes. |
 | click | Insert that word. |
 
-The groups, in order: **Synonyms**, **Other ways to say it** (rewordings and phrases), **Antonyms**, **Related**. Each is capped by *Suggestions per group*. A word two sources agree on comes first.
+While the box has words to pick, these keys are the box's: Vim mode and other plugins that bind the arrows or Enter get them back once it closes. While it is still looking up, the keys move the cursor as usual.
+
+The groups, in order: **Translations** (when you typed a word in another language than the one you write in; see [Other languages](/guide/sources#other-languages)), **Synonyms**, **Other ways to say it** (rewordings and phrases), **Antonyms**, **Related**. Each is capped by *Suggestions per group*. A word two sources agree on comes first.
 
 Under the groups, when a model is on: an example sentence and a caution about the usual mistake with the word.
 
@@ -27,4 +29,4 @@ Under the groups, when a model is on: an example sentence and a caution about th
 
 ## When something is off
 
-A source that failed is named at the bottom of the box (`ollama:qwen2.5:7b: connection refused`) while the other source's answer still shows. If every source fails, the box says so. Notices are rate-limited to one a minute so a switched-off Ollama does not nag.
+A source that failed is named at the bottom of the box (`ollama:qwen2.5:7b: connection refused`, `claude-code:sonnet: Claude Code is not signed in…`) while the other sources' answers still show. If every source fails, the box says so. Notices are rate-limited to one a minute so a switched-off Ollama does not nag.

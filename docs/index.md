@@ -21,10 +21,10 @@ features:
     details: No dialog, no mouse. Type the trigger and the word, pause, arrow down, Enter. The whole command is replaced by your pick.
     link: /guide/the-box
   - title: For writers working in a second language
-    details: With a local model on, every synonym carries its register and the nuance that separates it from your word, plus an example sentence and a caution — explained in the language you choose.
+    details: With a model on, every synonym carries its register and the nuance that separates it from your word, plus an example sentence and a caution, explained in the language you choose. A word you only know in another language comes back translated.
     link: /guide/sources
-  - title: Datamuse, a local model, or both
-    details: A fast free web thesaurus, a private model on your machine, or their answers merged. One failing never hides the other.
+  - title: Datamuse, Ollama, Claude Code
+    details: A fast free web thesaurus, a private model on your machine, the Claude Code you are signed in to, or their answers merged. One failing never hides the others.
     link: /guide/sources
   - title: History that knows the story
     details: Every call, what you picked, and where that word now appears across the notes of the story — the project Creative Writer declares.

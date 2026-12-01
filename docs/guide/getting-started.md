@@ -43,7 +43,11 @@ Datamuse gives you words. A local model tells you which one: register, nuance, a
 ollama pull qwen2.5:7b
 ```
 
-Settings → Creative Thesaurus → *Model* → *Local (Ollama)*. Set *Explain in* to your first language if you like — the words stay English, the notes don't have to. See [Sources](/guide/sources).
+Settings → Creative Thesaurus → *Use Ollama*. Set *Explain in* to your first language if you like — the words stay in the language you write in, the notes don't have to. See [Sources](/guide/sources).
+
+## Or use Claude Code
+
+If Claude Code is installed on your computer and signed in, switch *Use Claude Code* on. It reads the sentence the word sits in, can search the web, and runs on your Claude plan. See [Sources](/guide/sources#claude-code).
 
 ## Open the history
 
