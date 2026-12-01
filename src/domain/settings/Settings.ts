@@ -156,3 +156,8 @@ export function sourcesEqual(a: PluginSettings, b: PluginSettings): boolean {
   return shallowEqual(a.datamuse, b.datamuse) && shallowEqual(a.ollama, b.ollama) && shallowEqual(a.claudeCode, b.claudeCode)
     && shallowEqual(a.language, b.language) && a.maxPerGroup === b.maxPerGroup;
 }
+
+/** Datamuse is an English thesaurus: it is asked only when it is on and the writing is in English. */
+export function datamuseApplies(s: PluginSettings): boolean {
+  return s.datamuse.enabled && /^(english|en(-[a-z]+)?)$/i.test(s.language.writingIn.trim());
+}

@@ -2,7 +2,7 @@ import { MarkdownView, Notice, Plugin, editorInfoField, type WorkspaceLeaf } fro
 import { Compartment } from "@codemirror/state";
 import type { EditorView } from "@codemirror/view";
 
-import type { PluginSettings } from "./domain/settings/Settings";
+import { datamuseApplies, type PluginSettings } from "./domain/settings/Settings";
 import type { SuggestionSource } from "./application/ports/SuggestionSource";
 import { LookupThesaurus } from "./application/use-cases/LookupThesaurus";
 import { RecordLookup } from "./application/use-cases/RecordLookup";
@@ -49,10 +49,10 @@ export default class CreativeThesaurusPlugin extends Plugin {
     const sources = (): SuggestionSource[] => {
       const out: SuggestionSource[] = [];
       const s = this.current;
-      if (s.datamuse.enabled) out.push(new DatamuseSource(http, { apiKey: s.datamuse.apiKey }));
+      if (datamuseApplies(s)) out.push(new DatamuseSource(http, { apiKey: s.datamuse.apiKey }));
       if (s.ollama.enabled) {
-        const key = `${s.ollama.url}|${s.ollama.model}|${s.language.explainIn}`;
-        if (ollama?.key !== key) ollama = { key, source: new OllamaThesaurusSource(http, { baseUrl: s.ollama.url, model: s.ollama.model, explainIn: s.language.explainIn }) };
+        const key = `${s.ollama.url}|${s.ollama.model}|${s.language.writingIn}|${s.language.explainIn}`;
+        if (ollama?.key !== key) ollama = { key, source: new OllamaThesaurusSource(http, { baseUrl: s.ollama.url, model: s.ollama.model, ...s.language }) };
         out.push(ollama.source);
       }
       return out;

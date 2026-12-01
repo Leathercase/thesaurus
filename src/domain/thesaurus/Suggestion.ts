@@ -1,10 +1,11 @@
 import type { Query } from "./Query";
 
-/** How a suggestion relates to the query. Groups render in this order. */
-export const SUGGESTION_KINDS = ["synonym", "alternative", "antonym", "related"] as const;
+/** How a suggestion relates to the query. Groups render in this order: a translation answers a word typed in another language, so it comes first. */
+export const SUGGESTION_KINDS = ["translation", "synonym", "alternative", "antonym", "related"] as const;
 export type SuggestionKind = (typeof SUGGESTION_KINDS)[number];
 
 export const KIND_LABELS: Readonly<Record<SuggestionKind, string>> = {
+  translation: "Translations",
   synonym: "Synonyms",
   alternative: "Other ways to say it",
   antonym: "Antonyms",

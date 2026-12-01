@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_SETTINGS, DEFAULT_TRIGGERS, normalizeNotePath, normalizeSettings, normalizeTriggers, sourcesEqual, textToTriggers, triggersToText } from "../../../src/domain/settings/Settings";
+import { DEFAULT_SETTINGS, DEFAULT_TRIGGERS, datamuseApplies, normalizeNotePath, normalizeSettings, normalizeTriggers, sourcesEqual, textToTriggers, triggersToText } from "../../../src/domain/settings/Settings";
 
 describe("normalizeSettings", () => {
   it("returns defaults for nothing, garbage, or the wrong types", () => {
@@ -80,5 +80,16 @@ describe("equality helpers", () => {
     expect(sourcesEqual(a, { ...a, idleMs: 1 })).toBe(true);
     expect(sourcesEqual(a, { ...a, datamuse: { ...a.datamuse, enabled: false } })).toBe(false);
     expect(sourcesEqual(a, { ...a, maxPerGroup: 4 })).toBe(false);
+  });
+});
+
+describe("datamuseApplies", () => {
+  it("asks Datamuse only when it is on and the writing is in English: it knows no other language", () => {
+    const en = DEFAULT_SETTINGS;
+    expect(datamuseApplies(en)).toBe(true);
+    expect(datamuseApplies({ ...en, language: { ...en.language, writingIn: "en-GB" } })).toBe(true);
+    expect(datamuseApplies({ ...en, language: { ...en.language, writingIn: " english " } })).toBe(true);
+    expect(datamuseApplies({ ...en, language: { ...en.language, writingIn: "Português" } })).toBe(false);
+    expect(datamuseApplies({ ...en, datamuse: { ...en.datamuse, enabled: false } })).toBe(false);
   });
 });

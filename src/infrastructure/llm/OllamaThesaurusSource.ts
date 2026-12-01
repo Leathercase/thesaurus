@@ -3,11 +3,12 @@ import type { SourceReading, SuggestionSource } from "../../application/ports/Su
 import type { Query } from "../../domain/thesaurus/Query";
 import { validateModelSuggestions } from "../../domain/thesaurus/validateModelSuggestions";
 import { extractJson } from "./extractJson";
-import { THESAURUS_RULEBOOK, THESAURUS_SCHEMA, thesaurusUserMessage } from "./prompts/thesaurusRulebook";
+import { resolveLanguages, THESAURUS_RULEBOOK, THESAURUS_SCHEMA, thesaurusUserMessage } from "./prompts/thesaurusRulebook";
 
 export interface OllamaConfig {
   readonly baseUrl: string;
   readonly model: string;
+  readonly writingIn?: string;
   readonly explainIn?: string;
 }
 
@@ -23,7 +24,8 @@ export class OllamaThesaurusSource implements SuggestionSource {
 
   constructor(private readonly http: HttpClient, private readonly config: OllamaConfig) {
     this.name = `ollama:${config.model}`;
-    this.variant = (config.explainIn ?? "").trim().toLowerCase();
+    const lang = resolveLanguages(config);
+    this.variant = `${lang.writingIn}|${lang.explainIn}`.toLowerCase();
   }
 
   async suggest(query: Query, signal: AbortSignal): Promise<SourceReading> {
@@ -35,7 +37,7 @@ export class OllamaThesaurusSource implements SuggestionSource {
       options: { temperature: 0 },
       messages: [
         { role: "system", content: THESAURUS_RULEBOOK },
-        { role: "user", content: thesaurusUserMessage(query, this.config.explainIn ?? "") },
+        { role: "user", content: thesaurusUserMessage(query, this.config) },
       ],
     };
     const res = await this.http.postJson(url, body, { "Content-Type": "application/json" }, signal);

@@ -20,6 +20,19 @@ describe("validateModelSuggestions", () => {
     expect(r.suggestions.every((s) => s.source === "ollama:m")).toBe(true);
     expect(r.notes).toEqual(["e.g. The house was silent.", "“Quiet” is not a verb in most contexts."]);
   });
+  it("reads a word from another language as translations into the writing language, saying where it came from", () => {
+    const r = validateModelSuggestions({
+      sourceLanguage: "Portuguese",
+      translations: [{ word: "longing", register: "neutral", note: "The closest single word." }, { word: "saudade", note: "kept as is" }],
+      alternatives: [{ phrase: "a homesick ache", note: "Closer to the feeling." }],
+      synonyms: [], antonyms: [], example: "", caution: "",
+    }, parseQuery("saudade")!, "claude-code:sonnet");
+    expect(r.suggestions.map((s) => [s.word, s.kind])).toEqual([["longing", "translation"], ["a homesick ache", "alternative"]]);
+    expect(r.notes).toEqual(["From Portuguese."]);
+  });
+  it("says nothing about the source language when there is nothing translated", () => {
+    expect(validateModelSuggestions({ sourceLanguage: "English", translations: [] }, q, "m").notes).toEqual([]);
+  });
   it("drops the query itself, blanks, duplicates and non-strings; accepts bare strings", () => {
     const r = validateModelSuggestions({ synonyms: ["Quiet", "", 4, "still", { word: "still" }, { word: "  calm  " }], antonyms: null }, q, "m");
     expect(r.suggestions.map((s) => s.word)).toEqual(["still", "calm"]);

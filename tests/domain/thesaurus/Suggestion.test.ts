@@ -6,6 +6,10 @@ const q = parseQuery("quiet")!;
 const s = (word: string, kind: Suggestion["kind"], source: string, score: number, note?: string): Suggestion => ({ word, kind, source, score, ...(note ? { note } : {}) });
 
 describe("mergeSuggestions", () => {
+  it("puts translations first: a word typed in another language is answered in the writing language", () => {
+    const groups = mergeSuggestions(q, [s("silent", "synonym", "c", 1), s("longing", "translation", "c", 1)], 8);
+    expect(groups.map((g) => g.kind)).toEqual(["translation", "synonym"]);
+  });
   it("groups by kind in a fixed order and drops empty groups", () => {
     const groups = mergeSuggestions(q, [s("loud", "antonym", "d", 1), s("silent", "synonym", "d", 1)], 8);
     expect(groups.map((g) => g.kind)).toEqual(["synonym", "antonym"]);

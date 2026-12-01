@@ -13,7 +13,8 @@ const MAX_NOTE = 240;
 /**
  * A model's answer is untrusted data. Only strings survive, trimmed and
  * capped; the query itself and empty words are dropped; free text (an
- * example, a caution) comes back as notes. Nothing here is ever HTML.
+ * example, a caution) comes back as notes, with the language a translated
+ * word came from first. Nothing here is ever HTML.
  */
 export function validateModelSuggestions(raw: unknown, query: Query, source: string): ModelReading {
   const r = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
@@ -35,11 +36,14 @@ export function validateModelSuggestions(raw: unknown, query: Query, source: str
       suggestions.push({ word, kind, source, score: rank--, ...(text ? { note: text } : {}) });
     }
   };
+  take(r.translations, "translation", "word");
   take(r.synonyms, "synonym", "word");
   take(r.alternatives, "alternative", "phrase");
   take(r.antonyms, "antonym", "word");
 
   const notes: string[] = [];
+  const from = clean(r.sourceLanguage, 40);
+  if (from && suggestions.some((s) => s.kind === "translation")) notes.push(`From ${from}.`);
   const example = clean(r.example, MAX_NOTE);
   const caution = clean(r.caution, MAX_NOTE);
   if (example) notes.push(`e.g. ${example}`);
