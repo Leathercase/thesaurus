@@ -1,5 +1,5 @@
-import { Prec, StateEffect, StateField, type EditorState, type Extension } from "@codemirror/state";
-import { EditorView, keymap, showTooltip, ViewPlugin, type Tooltip, type ViewUpdate } from "@codemirror/view";
+import { StateEffect, StateField, type EditorState, type Extension } from "@codemirror/state";
+import { EditorView, showTooltip, ViewPlugin, type Tooltip, type ViewUpdate } from "@codemirror/view";
 import type { Timers } from "../../application/ports/Timers";
 import { LookupThesaurus } from "../../application/use-cases/LookupThesaurus";
 import { ScheduleLookup } from "../../application/use-cases/ScheduleLookup";
@@ -252,19 +252,34 @@ export function thesaurusExtension(options: ThesaurusOptions): Extension {
     },
   );
 
-  const keys = Prec.high(keymap.of([
-    { key: "ArrowDown", run: (v) => step(v, 1) },
-    { key: "ArrowUp", run: (v) => step(v, -1) },
-    { key: "Enter", run: (v) => {
+  const commands: Record<string, (v: EditorView) => boolean> = {
+    ArrowDown: (v) => step(v, 1),
+    ArrowUp: (v) => step(v, -1),
+    Enter: (v) => {
       const p = v.state.field(popupField);
       const item = p?.result ? flatItems(p.result)[p.selected] : undefined;
       if (!p || !item) return false;
       pick(v, item.word);
       options.onPick?.(p.queryText, item.word, v);
       return true;
-    } },
-    { key: "Escape", run: (v) => { if (!v.state.field(popupField)) return false; v.dispatch({ effects: closePopup.of(null) }); return true; } },
-  ]));
+    },
+    Escape: (v) => { if (!v.state.field(popupField)) return false; v.dispatch({ effects: closePopup.of(null) }); return true; },
+  };
+
+  // A keymap, even at Prec.highest, runs after keymaps registered earlier at the same precedence — Obsidian's Vim mode
+  // and other plugins' — which then move the cursor and the box closes. A capture listener on the editor element runs
+  // before every keymap, so the box owns its keys while it is open and only then.
+  const keys = ViewPlugin.define((view) => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const run = commands[e.key];
+      if (!run?.(view)) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    view.dom.addEventListener("keydown", onKey, true);
+    return { destroy: () => view.dom.removeEventListener("keydown", onKey, true) };
+  });
 
   return [popupField, tooltip, driver, keys];
 }

@@ -1,4 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { Prec } from "@codemirror/state";
+import { keymap } from "@codemirror/view";
 import { LookupThesaurus } from "../../../src/application/use-cases/LookupThesaurus";
 import type { SuggestionSource } from "../../../src/application/ports/SuggestionSource";
 import { closePopup, lookupNow, popupField, thesaurusExtension } from "../../../src/infrastructure/codemirror/thesaurusExtension";
@@ -101,6 +103,30 @@ describe("thesaurusExtension", () => {
     expect(h.view.state.selection.main.head).toBe(11);
     expect(h.popup()).toBeNull();
     expect(picks).toEqual([["quiet", "opp"]]);
+  });
+
+  it("keeps the arrows and Enter while the box is open, even when another extension binds them at the highest precedence (Vim mode, other plugins)", async () => {
+    const stolen: string[] = [];
+    const greedy = Prec.highest(keymap.of(["ArrowDown", "ArrowUp", "Enter"].map((key) => ({ key, run: () => { stolen.push(key); return true; } }))));
+    h = mount("She was /th::quiet here", [greedy, ext()]);
+    h.moveCursor(18); h.type("");
+    await tick(150);
+    expect(h.key("ArrowDown")).toBe(true);
+    expect(h.popup()?.querySelector(".is-selected .cts-word")?.textContent).toBe("quiet-2");
+    h.key("ArrowUp");
+    expect(h.key("Enter")).toBe(true);
+    expect(h.view.state.doc.toString()).toBe("She was quiet-1 here");
+    expect(stolen).toEqual([]);
+    expect(h.key("ArrowDown")).toBe(true); // box closed: the other extension has the key again
+    expect(stolen).toEqual(["ArrowDown"]);
+  });
+
+  it("leaves the keys to the editor while the box is still looking up", async () => {
+    h = mount("/th::quiet", ext());
+    h.moveCursor(10); h.type("");
+    await tick(105);
+    expect(h.popup()?.textContent).toContain("looking up");
+    expect(h.key("ArrowDown")).toBe(false);
   });
 
   it("inserts on click too", async () => {
