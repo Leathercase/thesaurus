@@ -13,6 +13,10 @@ describe("commandAtCursor", () => {
     expect(t).toMatchObject({ from: 19, to: doc.length, typed: true });
     expect(t.query?.text).toBe("quiet");
   });
+  it("carries the sentence the command sits in, with the query marked where the command was", () => {
+    const doc = "Rain. She was /th::quiet";
+    expect(commandAtCursor(state(doc, doc.length))!.query?.sentence).toBe("Rain. She was ⟦quiet⟧");
+  });
   it("is null on a plain line", () => {
     expect(commandAtCursor(state("plain", 3))).toBeNull();
   });
@@ -27,6 +31,8 @@ describe("explicitTarget", () => {
     const word = explicitTarget(state("a quiet house", 4))!;
     expect(word).toMatchObject({ from: 2, to: 7 });
     expect(word.query?.text).toBe("quiet");
+    expect(word.query?.sentence).toBe("a ⟦quiet⟧ house");
+    expect(sel.query?.sentence).toBe("a ⟦quiet⟧ house");
   });
   it("falls back to the word at the head of a multi-line selection, and is null between words", () => {
     expect(explicitTarget(state("a\nb", 0, 3))).toMatchObject({ from: 2, to: 3, typed: false });

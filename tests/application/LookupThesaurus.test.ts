@@ -38,6 +38,23 @@ describe("LookupThesaurus", () => {
     await expect(new LookupThesaurus({ sources: () => [src("a", [], true)], maxPerGroup: () => 8 }).execute(q, sig())).rejects.toThrow("a down");
     await expect(new LookupThesaurus({ sources: () => [], maxPerGroup: () => 8 }).execute(q, sig())).rejects.toThrow(/No source/);
   });
+  it("keeps a separate answer per sentence only for a source that reads the sentence", async () => {
+    const plain = src("plain", ["x"]);
+    const reader = Object.assign(src("reader", ["y"]), { usesSentence: true });
+    const inA = { ...q, sentence: "A ⟦quiet⟧ room." }, inB = { ...q, sentence: "Be ⟦quiet⟧!" };
+    const alone = new LookupThesaurus({ sources: () => [plain], maxPerGroup: () => 8 });
+    await alone.execute(inA, sig()); await alone.execute(inB, sig());
+    expect(plain.calls).toBe(1);
+    const both = new LookupThesaurus({ sources: () => [plain, reader], maxPerGroup: () => 8 });
+    await both.execute(inA, sig()); await both.execute(inB, sig()); await both.execute(inA, sig());
+    expect(reader.calls).toBe(2);
+  });
+  it("never keeps the sentence in the answer: the cache on disk holds words, not the writing", async () => {
+    const st = store();
+    const r = await new LookupThesaurus({ sources: () => [Object.assign(src("reader", ["y"]), { usesSentence: true })], maxPerGroup: () => 8, store: st }).execute({ ...q, sentence: "A ⟦quiet⟧ room." }, sig());
+    expect(r.query).toEqual(q);
+    expect(JSON.stringify(st.saved)).not.toContain("room");
+  });
   it("caches by query, source set and source variant until invalidated", async () => {
     const a = src("a", ["x"]);
     let list: SuggestionSource[] = [a];

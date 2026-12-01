@@ -1,5 +1,6 @@
 import type { EditorState } from "@codemirror/state";
 import { findCommand, wordAt } from "../../domain/command/ThesaurusCommand";
+import { sentenceAround } from "../../domain/text/Sentence";
 import { parseQuery, type Query } from "../../domain/thesaurus/Query";
 import { settingsFacet } from "./settingsFacet";
 
@@ -17,7 +18,12 @@ export function commandAtCursor(state: EditorState): LookupTarget | null {
   const head = state.selection.main.head;
   const line = state.doc.lineAt(head);
   const cmd = findCommand(line.text, head - line.from, state.facet(settingsFacet).triggers);
-  return cmd ? { from: line.from + cmd.from, to: line.from + cmd.to, query: cmd.query, typed: true } : null;
+  return cmd ? { from: line.from + cmd.from, to: line.from + cmd.to, query: inSentence(cmd.query, line.text, cmd.from, cmd.to), typed: true } : null;
+}
+
+/** The query with the sentence it sits in; [from, to) are offsets in the line. */
+function inSentence(query: Query | null, line: string, from: number, to: number): Query | null {
+  return query && { ...query, sentence: sentenceAround(line, from, to, query.text) };
 }
 
 /** For the explicit command: the typed command if any, else the selection, else the word under the cursor. */
@@ -25,10 +31,10 @@ export function explicitTarget(state: EditorState): LookupTarget | null {
   const typed = commandAtCursor(state);
   if (typed) return typed;
   const sel = state.selection.main;
-  if (!sel.empty && state.doc.lineAt(sel.from).number === state.doc.lineAt(sel.to).number) {
-    return { from: sel.from, to: sel.to, query: parseQuery(state.doc.sliceString(sel.from, sel.to)), typed: false };
-  }
   const line = state.doc.lineAt(sel.head);
+  if (!sel.empty && state.doc.lineAt(sel.from).number === state.doc.lineAt(sel.to).number) {
+    return { from: sel.from, to: sel.to, query: inSentence(parseQuery(state.doc.sliceString(sel.from, sel.to)), line.text, sel.from - line.from, sel.to - line.from), typed: false };
+  }
   const w = wordAt(line.text, sel.head - line.from);
-  return w ? { from: line.from + w.from, to: line.from + w.to, query: parseQuery(w.text), typed: false } : null;
+  return w ? { from: line.from + w.from, to: line.from + w.to, query: inSentence(parseQuery(w.text), line.text, w.from, w.to), typed: false } : null;
 }

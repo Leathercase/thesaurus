@@ -45,7 +45,8 @@ export class LookupThesaurus {
     const sources = this.options.sources();
     const names = sources.map((s) => s.name);
     if (sources.length === 0) throw new Error("No source is enabled — turn on Datamuse, Ollama or Claude Code in Creative Thesaurus settings.");
-    const key = `${sources.map((s) => s.name + (s.variant ? `[${s.variant}]` : "")).join(",")}|${this.options.maxPerGroup()}|${LookupThesaurus.keyFor(query.key)}`;
+    const sentence = sources.some((s) => s.usesSentence) && query.sentence ? `|${LookupThesaurus.keyFor(query.sentence)}` : "";
+    const key = `${sources.map((s) => s.name + (s.variant ? `[${s.variant}]` : "")).join(",")}|${this.options.maxPerGroup()}|${LookupThesaurus.keyFor(query.key)}${sentence}`;
     const cache = await this.load();
     const hit = cache.entries[key];
     if (hit) {
@@ -64,7 +65,8 @@ export class LookupThesaurus {
     });
     if (errors.length === sources.length) throw new Error(errors.map((e) => e.message).join("; "));
 
-    const result: LookupResult = { query, groups: mergeSuggestions(query, suggestions, this.options.maxPerGroup()), notes, sources: names, errors };
+    const { sentence: _sentence, ...asked } = query; // the writing stays out of the cache file
+    const result: LookupResult = { query: asked, groups: mergeSuggestions(query, suggestions, this.options.maxPerGroup()), notes, sources: names, errors };
     if (errors.length === 0) this.remember(key, result);
     return result;
   }

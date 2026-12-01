@@ -12,5 +12,7 @@ export interface SuggestionSource {
   readonly name: string;
   /** Anything beyond the name that changes the answer (the language the model explains in), for cache keys. */
   readonly variant?: string;
+  /** True when the answer depends on the sentence the query sits in: each sentence then gets its own cache entry. */
+  readonly usesSentence?: boolean;
   suggest(query: Query, signal: AbortSignal): Promise<SourceReading>;
 }

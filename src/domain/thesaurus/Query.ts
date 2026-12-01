@@ -9,6 +9,8 @@ export interface Query {
   /** Cache/history key. */
   readonly key: string;
   readonly isPhrase: boolean;
+  /** The sentence it sits in, the query marked ⟦like this⟧ — for a source that fits its answer to the context. Never part of the key. */
+  readonly sentence?: string;
 }
 
 const EDGE_PUNCT = /^[\s"'“”‘’«»(\[{.,;:!?…-]+|[\s"'“”‘’«»)\]}.,;:!?…-]+$/g;
