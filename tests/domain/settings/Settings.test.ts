@@ -1,19 +1,20 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_SETTINGS, DEFAULT_TRIGGERS, llmConfigEquals, normalizeNotePath, normalizeSettings, normalizeTriggers, sourcesEqual, textToTriggers, triggersToText } from "../../../src/domain/settings/Settings";
+import { DEFAULT_SETTINGS, DEFAULT_TRIGGERS, normalizeNotePath, normalizeSettings, normalizeTriggers, sourcesEqual, textToTriggers, triggersToText } from "../../../src/domain/settings/Settings";
 
 describe("normalizeSettings", () => {
   it("returns defaults for nothing, garbage, or the wrong types", () => {
     expect(normalizeSettings(undefined)).toEqual(DEFAULT_SETTINGS);
     expect(normalizeSettings("nope")).toEqual(DEFAULT_SETTINGS);
-    expect(normalizeSettings({ enabled: "yes", idleMs: "slow", datamuse: 3, llm: null, history: [] })).toEqual(DEFAULT_SETTINGS);
+    expect(normalizeSettings({ enabled: "yes", idleMs: "slow", datamuse: 3, ollama: null, claudeCode: "on", language: 1, history: [] })).toEqual(DEFAULT_SETTINGS);
   });
   it("keeps valid values, clamps numbers and drops unknown keys", () => {
-    const s = normalizeSettings({ enabled: false, idleMs: 99999, maxPerGroup: 1, datamuse: { enabled: false, apiKey: " k " }, llm: { provider: "ollama", ollamaModel: "llama3", explainIn: " Português " }, history: { notePath: "notes/hist", maxEntries: 2 }, bogus: 1 });
+    const s = normalizeSettings({ enabled: false, idleMs: 99999, maxPerGroup: 1, datamuse: { enabled: false, apiKey: " k " }, ollama: { enabled: true, model: "llama3" }, language: { explainIn: " Português " }, history: { notePath: "notes/hist", maxEntries: 2 }, bogus: 1 });
     expect(s.enabled).toBe(false);
     expect(s.idleMs).toBe(3000);
     expect(s.maxPerGroup).toBe(3);
     expect(s.datamuse).toEqual({ enabled: false, apiKey: "k" });
-    expect(s.llm).toEqual({ provider: "ollama", ollamaUrl: DEFAULT_SETTINGS.llm.ollamaUrl, ollamaModel: "llama3", explainIn: "Português" });
+    expect(s.ollama).toEqual({ enabled: true, url: DEFAULT_SETTINGS.ollama.url, model: "llama3" });
+    expect(s.language).toEqual({ writingIn: "English", explainIn: "Português" });
     expect(s.history).toEqual({ enabled: true, inVaultNote: false, notePath: "notes/hist.md", maxEntries: 50 });
     expect(normalizeSettings({ history: { inVaultNote: true } }).history.inVaultNote).toBe(true);
     expect("bogus" in s).toBe(false);
@@ -22,8 +23,25 @@ describe("normalizeSettings", () => {
     expect(normalizeSettings({ searchScope: "vault" }).searchScope).toBe("vault");
     expect(normalizeSettings({ searchScope: "galaxy" }).searchScope).toBe("story");
   });
-  it("rejects unknown providers", () => {
-    expect(normalizeSettings({ llm: { provider: "claude" } }).llm.provider).toBe("off");
+  it("has every model off by default, Claude Code on Sonnet with the sentence and web search once it is turned on", () => {
+    expect(DEFAULT_SETTINGS.ollama.enabled).toBe(false);
+    expect(DEFAULT_SETTINGS.claudeCode).toEqual({ enabled: false, executable: "", model: "sonnet", sendSentence: true, webSearch: true });
+    expect(DEFAULT_SETTINGS.language).toEqual({ writingIn: "English", explainIn: "" });
+  });
+  it("reads Claude Code's settings, keeping an empty executable as \"find it\"", () => {
+    const c = normalizeSettings({ claudeCode: { enabled: true, executable: " /opt/claude ", model: " opus ", sendSentence: false, webSearch: false } }).claudeCode;
+    expect(c).toEqual({ enabled: true, executable: "/opt/claude", model: "opus", sendSentence: false, webSearch: false });
+    expect(normalizeSettings({ claudeCode: { model: "  " } }).claudeCode.model).toBe("sonnet");
+  });
+  it("carries a settings file from 0.1 over: the old model dropdown becomes the Ollama toggle", () => {
+    const s = normalizeSettings({ llm: { provider: "ollama", ollamaUrl: "http://box:11434", ollamaModel: "llama3", explainIn: "Español" } });
+    expect(s.ollama).toEqual({ enabled: true, url: "http://box:11434", model: "llama3" });
+    expect(s.language.explainIn).toBe("Español");
+    expect(normalizeSettings({ llm: { provider: "off" } }).ollama.enabled).toBe(false);
+    expect("llm" in s).toBe(false);
+  });
+  it("lets the new keys win over the old ones", () => {
+    expect(normalizeSettings({ llm: { provider: "ollama" }, ollama: { enabled: false } }).ollama.enabled).toBe(false);
   });
 });
 
@@ -54,8 +72,11 @@ describe("normalizeNotePath", () => {
 describe("equality helpers", () => {
   it("tell when the model or the source set changed", () => {
     const a = DEFAULT_SETTINGS;
-    expect(llmConfigEquals(a.llm, { ...a.llm })).toBe(true);
-    expect(llmConfigEquals(a.llm, { ...a.llm, explainIn: "pt" })).toBe(false);
+    expect(sourcesEqual(a, { ...a, language: { ...a.language, explainIn: "pt" } })).toBe(false);
+    expect(sourcesEqual(a, { ...a, language: { ...a.language, writingIn: "Português" } })).toBe(false);
+    expect(sourcesEqual(a, { ...a, ollama: { ...a.ollama, model: "llama3" } })).toBe(false);
+    expect(sourcesEqual(a, { ...a, claudeCode: { ...a.claudeCode, enabled: true } })).toBe(false);
+    expect(sourcesEqual(a, { ...a, claudeCode: { ...a.claudeCode, webSearch: false } })).toBe(false);
     expect(sourcesEqual(a, { ...a, idleMs: 1 })).toBe(true);
     expect(sourcesEqual(a, { ...a, datamuse: { ...a.datamuse, enabled: false } })).toBe(false);
     expect(sourcesEqual(a, { ...a, maxPerGroup: 4 })).toBe(false);

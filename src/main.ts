@@ -50,9 +50,9 @@ export default class CreativeThesaurusPlugin extends Plugin {
       const out: SuggestionSource[] = [];
       const s = this.current;
       if (s.datamuse.enabled) out.push(new DatamuseSource(http, { apiKey: s.datamuse.apiKey }));
-      if (s.llm.provider === "ollama") {
-        const key = `${s.llm.ollamaUrl}|${s.llm.ollamaModel}|${s.llm.explainIn}`;
-        if (ollama?.key !== key) ollama = { key, source: new OllamaThesaurusSource(http, { baseUrl: s.llm.ollamaUrl, model: s.llm.ollamaModel, explainIn: s.llm.explainIn }) };
+      if (s.ollama.enabled) {
+        const key = `${s.ollama.url}|${s.ollama.model}|${s.language.explainIn}`;
+        if (ollama?.key !== key) ollama = { key, source: new OllamaThesaurusSource(http, { baseUrl: s.ollama.url, model: s.ollama.model, explainIn: s.language.explainIn }) };
         out.push(ollama.source);
       }
       return out;

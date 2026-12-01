@@ -1,5 +1,5 @@
 import { type App, type Plugin, PluginSettingTab, Setting, type SettingDefinitionItem } from "obsidian";
-import { IDLE_RANGE, MAX_ENTRIES_RANGE, normalizeNotePath, normalizeTriggers, PER_GROUP_RANGE, textToTriggers, triggersToText, type LlmProvider, type PluginSettings, type SearchScope } from "../../domain/settings/Settings";
+import { IDLE_RANGE, MAX_ENTRIES_RANGE, normalizeNotePath, normalizeTriggers, PER_GROUP_RANGE, textToTriggers, triggersToText, type PluginSettings, type SearchScope } from "../../domain/settings/Settings";
 
 /** What the tab needs from the outside world — not the whole plugin. */
 export interface SettingsPort {
@@ -9,8 +9,10 @@ export interface SettingsPort {
   configDir(): string;
 }
 
-const PROVIDERS: Record<LlmProvider, string> = { off: "Off", ollama: "Local (Ollama)" };
 const SCOPES: Record<SearchScope, string> = { story: "The note's story", vault: "The whole vault" };
+const OLLAMA_DESC = "A local language model adds what a word list cannot: the register of each synonym, the nuance that separates it from your word, natural rewordings, an example sentence and a caution about common mistakes. Everything stays on this machine.";
+const WRITING_IN_DESC = "The language you write in. Suggestions come in this language, and a word or phrase you type in another language is translated into it, with the sayings that fit best. Datamuse only knows English; the models follow this setting.";
+const EXPLAIN_IN_DESC = "The language the models write their notes in — Portuguese, Spanish, German… Empty: the writing language.";
 const SCOPE_DESC = "Where \"where else does this word appear\" looks, on hover in a note or in the history pane. The story is the Creative Writer project the note belongs to — the folder of a note with writing-target or story: true in its front matter; writing-scope: note narrows it to that note. Notes with creative-writer: false (memos, research) and plugin data notes are never searched. Outside every project: the note itself and notes marked creative-writer: true.";
 
 /**
@@ -40,12 +42,19 @@ export class CreativeThesaurusSettingsTab extends PluginSettingTab {
       },
       {
         type: "group",
-        heading: "Local model",
+        heading: "Ollama (local model)",
         items: [
-          { name: "Model", desc: "A local language model adds what a word list cannot: the register of each synonym, the nuance that separates it from your word, natural rewordings, an example sentence and a caution about common mistakes. Everything stays on this machine.", control: { type: "dropdown", key: "llm.provider", options: PROVIDERS } },
-          { name: "Ollama URL", control: { type: "text", key: "llm.ollamaUrl", placeholder: "http://localhost:11434" } },
-          { name: "Ollama model", desc: "Any chat model you have pulled. qwen2.5:7b answers in a few seconds and follows the JSON format well.", control: { type: "text", key: "llm.ollamaModel", placeholder: "qwen2.5:7b" } },
-          { name: "Explain in", desc: "The language the model writes its notes in — Portuguese, Spanish, German… Empty: English. The suggested words are always English.", control: { type: "text", key: "llm.explainIn", placeholder: "English" } },
+          { name: "Use Ollama", desc: OLLAMA_DESC, control: { type: "toggle", key: "ollama.enabled" } },
+          { name: "Ollama URL", control: { type: "text", key: "ollama.url", placeholder: "http://localhost:11434" } },
+          { name: "Ollama model", desc: "Any chat model you have pulled. qwen2.5:7b answers in a few seconds and follows the JSON format well.", control: { type: "text", key: "ollama.model", placeholder: "qwen2.5:7b" } },
+        ],
+      },
+      {
+        type: "group",
+        heading: "Language",
+        items: [
+          { name: "Writing in", desc: WRITING_IN_DESC, control: { type: "text", key: "language.writingIn", placeholder: "English" } },
+          { name: "Explain in", desc: EXPLAIN_IN_DESC, control: { type: "text", key: "language.explainIn", placeholder: "(the writing language)" } },
         ],
       },
       {
@@ -87,7 +96,8 @@ export class CreativeThesaurusSettingsTab extends PluginSettingTab {
     containerEl.empty();
     const s = this.port.current();
     const set = (patch: Partial<PluginSettings>) => this.port.update({ ...this.port.current(), ...patch });
-    const llm = (patch: Partial<PluginSettings["llm"]>) => set({ llm: { ...this.port.current().llm, ...patch } });
+    const ollama = (patch: Partial<PluginSettings["ollama"]>) => set({ ollama: { ...this.port.current().ollama, ...patch } });
+    const language = (patch: Partial<PluginSettings["language"]>) => set({ language: { ...this.port.current().language, ...patch } });
     const history = (patch: Partial<PluginSettings["history"]>) => set({ history: { ...this.port.current().history, ...patch } });
 
     new Setting(containerEl).setName("Enabled").setDesc("Master switch.")
@@ -108,15 +118,19 @@ export class CreativeThesaurusSettingsTab extends PluginSettingTab {
     new Setting(containerEl).setName("Datamuse API key").setDesc(`Not needed today. ${this.keyWarning()}`)
       .addText((t) => t.setPlaceholder("(none)").setValue(s.datamuse.apiKey).onChange((v) => set({ datamuse: { ...this.port.current().datamuse, apiKey: v.trim() } })));
 
-    new Setting(containerEl).setName("Local model").setHeading();
-    new Setting(containerEl).setName("Model").setDesc("A local model adds register, nuance, rewordings, an example and a caution. Everything stays on this machine.")
-      .addDropdown((d) => d.addOptions(PROVIDERS).setValue(s.llm.provider).onChange((v) => llm({ provider: v as LlmProvider })));
+    new Setting(containerEl).setName("Ollama (local model)").setHeading();
+    new Setting(containerEl).setName("Use Ollama").setDesc(OLLAMA_DESC)
+      .addToggle((t) => t.setValue(s.ollama.enabled).onChange((v) => ollama({ enabled: v })));
     new Setting(containerEl).setName("Ollama URL")
-      .addText((t) => t.setPlaceholder("http://localhost:11434").setValue(s.llm.ollamaUrl).onChange((v) => llm({ ollamaUrl: v })));
+      .addText((t) => t.setPlaceholder("http://localhost:11434").setValue(s.ollama.url).onChange((v) => ollama({ url: v.trim() })));
     new Setting(containerEl).setName("Ollama model").setDesc("Any chat model you have pulled.")
-      .addText((t) => t.setPlaceholder("qwen2.5:7b").setValue(s.llm.ollamaModel).onChange((v) => llm({ ollamaModel: v })));
-    new Setting(containerEl).setName("Explain in").setDesc("The language the model writes its notes in. Empty: English.")
-      .addText((t) => t.setPlaceholder("English").setValue(s.llm.explainIn).onChange((v) => llm({ explainIn: v })));
+      .addText((t) => t.setPlaceholder("qwen2.5:7b").setValue(s.ollama.model).onChange((v) => ollama({ model: v.trim() })));
+
+    new Setting(containerEl).setName("Language").setHeading();
+    new Setting(containerEl).setName("Writing in").setDesc(WRITING_IN_DESC)
+      .addText((t) => t.setPlaceholder("English").setValue(s.language.writingIn).onChange((v) => language({ writingIn: v.trim() })));
+    new Setting(containerEl).setName("Explain in").setDesc(EXPLAIN_IN_DESC)
+      .addText((t) => t.setPlaceholder("(the writing language)").setValue(s.language.explainIn).onChange((v) => language({ explainIn: v.trim() })));
 
     new Setting(containerEl).setName("History").setHeading();
     new Setting(containerEl).setName("Keep a history").setDesc("Record every command call, shown in the history pane. Kept in the plugin folder.")

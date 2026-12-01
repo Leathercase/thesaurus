@@ -1,16 +1,33 @@
-export type LlmProvider = "off" | "ollama";
-
 export interface DatamuseSettings {
   readonly enabled: boolean;
   /** Datamuse is keyless today; when a key becomes required it is sent as a query parameter. Stored in plaintext in data.json. */
   readonly apiKey: string;
 }
 
-export interface LlmSettings {
-  readonly provider: LlmProvider;
-  readonly ollamaUrl: string;
-  readonly ollamaModel: string;
-  /** Language the model should write its notes in. Empty = English. For writers who think in another language. */
+/** A local model through Ollama. Nothing leaves the machine. */
+export interface OllamaSettings {
+  readonly enabled: boolean;
+  readonly url: string;
+  readonly model: string;
+}
+
+/** The Claude Code installed on this computer, run once per lookup with the session it is signed in with. */
+export interface ClaudeCodeSettings {
+  readonly enabled: boolean;
+  /** Path to the `claude` program. Empty: look in the usual install places. */
+  readonly executable: string;
+  /** A Claude Code model alias (`sonnet`, `opus`, `haiku`) or a full model name. */
+  readonly model: string;
+  /** Send the sentence the word sits in, so the suggestions fit how it is used. */
+  readonly sendSentence: boolean;
+  /** Let Claude search the web for real usage before it answers. Slower. */
+  readonly webSearch: boolean;
+}
+
+export interface LanguageSettings {
+  /** The language of the writing: what the suggestions are in, and what a word typed in another language is translated into. */
+  readonly writingIn: string;
+  /** Language the models write their notes in. Empty = the writing language. For writers who think in another language. */
   readonly explainIn: string;
 }
 
@@ -37,13 +54,17 @@ export interface PluginSettings {
   /** Suggestions shown per group (synonyms, alternatives, antonyms, related). */
   readonly maxPerGroup: number;
   readonly datamuse: DatamuseSettings;
-  readonly llm: LlmSettings;
+  readonly ollama: OllamaSettings;
+  readonly claudeCode: ClaudeCodeSettings;
+  readonly language: LanguageSettings;
   readonly history: HistorySettings;
 }
 
 export const DEFAULT_TRIGGERS: readonly string[] = ["/thesaurus::", "/th::"];
 export const DEFAULT_DATAMUSE: DatamuseSettings = { enabled: true, apiKey: "" };
-export const DEFAULT_LLM: LlmSettings = { provider: "off", ollamaUrl: "http://localhost:11434", ollamaModel: "qwen2.5:7b", explainIn: "" };
+export const DEFAULT_OLLAMA: OllamaSettings = { enabled: false, url: "http://localhost:11434", model: "qwen2.5:7b" };
+export const DEFAULT_CLAUDE_CODE: ClaudeCodeSettings = { enabled: false, executable: "", model: "sonnet", sendSentence: true, webSearch: true };
+export const DEFAULT_LANGUAGE: LanguageSettings = { writingIn: "English", explainIn: "" };
 export const DEFAULT_HISTORY: HistorySettings = { enabled: true, inVaultNote: false, notePath: "Creative Thesaurus/History.md", maxEntries: 500 };
 
 export const DEFAULT_SETTINGS: PluginSettings = {
@@ -53,7 +74,9 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   idleMs: 700,
   maxPerGroup: 8,
   datamuse: DEFAULT_DATAMUSE,
-  llm: DEFAULT_LLM,
+  ollama: DEFAULT_OLLAMA,
+  claudeCode: DEFAULT_CLAUDE_CODE,
+  language: DEFAULT_LANGUAGE,
   history: DEFAULT_HISTORY,
 };
 
@@ -71,11 +94,16 @@ const str = (v: unknown, fallback: string) => (typeof v === "string" && v.trim()
 /**
  * Turns whatever was persisted (possibly from an older version, possibly
  * hand-edited) into a valid settings object. Unknown keys are dropped,
- * wrong types fall back to defaults, numbers are clamped.
+ * wrong types fall back to defaults, numbers are clamped. A 0.1 file kept
+ * the local model under `llm` with a provider dropdown; it is read as a
+ * fallback for the keys that replaced it.
  */
 export function normalizeSettings(raw: unknown): PluginSettings {
   const r = obj(raw);
-  const d = obj(r.datamuse), l = obj(r.llm), h = obj(r.history);
+  const d = obj(r.datamuse), h = obj(r.history), legacy = obj(r.llm);
+  const o = { enabled: legacy.provider === "ollama", url: legacy.ollamaUrl, model: legacy.ollamaModel, ...obj(r.ollama) };
+  const c = obj(r.claudeCode);
+  const lang: Record<string, unknown> = { explainIn: legacy.explainIn, ...obj(r.language) };
   return {
     enabled: bool(r.enabled, DEFAULT_SETTINGS.enabled),
     searchScope: r.searchScope === "vault" ? "vault" : "story",
@@ -83,12 +111,15 @@ export function normalizeSettings(raw: unknown): PluginSettings {
     idleMs: num(r.idleMs, IDLE_RANGE, DEFAULT_SETTINGS.idleMs),
     maxPerGroup: num(r.maxPerGroup, PER_GROUP_RANGE, DEFAULT_SETTINGS.maxPerGroup),
     datamuse: { enabled: bool(d.enabled, DEFAULT_DATAMUSE.enabled), apiKey: typeof d.apiKey === "string" ? d.apiKey.trim() : "" },
-    llm: {
-      provider: l.provider === "ollama" ? "ollama" : "off",
-      ollamaUrl: str(l.ollamaUrl, DEFAULT_LLM.ollamaUrl),
-      ollamaModel: str(l.ollamaModel, DEFAULT_LLM.ollamaModel),
-      explainIn: typeof l.explainIn === "string" ? l.explainIn.trim() : "",
+    ollama: { enabled: bool(o.enabled, DEFAULT_OLLAMA.enabled), url: str(o.url, DEFAULT_OLLAMA.url), model: str(o.model, DEFAULT_OLLAMA.model) },
+    claudeCode: {
+      enabled: bool(c.enabled, DEFAULT_CLAUDE_CODE.enabled),
+      executable: typeof c.executable === "string" ? c.executable.trim() : DEFAULT_CLAUDE_CODE.executable,
+      model: str(c.model, DEFAULT_CLAUDE_CODE.model),
+      sendSentence: bool(c.sendSentence, DEFAULT_CLAUDE_CODE.sendSentence),
+      webSearch: bool(c.webSearch, DEFAULT_CLAUDE_CODE.webSearch),
     },
+    language: { writingIn: str(lang.writingIn, DEFAULT_LANGUAGE.writingIn), explainIn: typeof lang.explainIn === "string" ? lang.explainIn.trim() : "" },
     history: {
       enabled: bool(h.enabled, DEFAULT_HISTORY.enabled),
       inVaultNote: bool(h.inVaultNote, DEFAULT_HISTORY.inVaultNote),
@@ -118,12 +149,10 @@ export function normalizeNotePath(raw: unknown): string | null {
   return p;
 }
 
-/** True when the two configurations would talk to a different model. */
-export function llmConfigEquals(a: LlmSettings, b: LlmSettings): boolean {
-  return a.provider === b.provider && a.ollamaUrl === b.ollamaUrl && a.ollamaModel === b.ollamaModel && a.explainIn === b.explainIn;
-}
+const shallowEqual = <T extends object>(a: T, b: T): boolean => (Object.keys(a) as (keyof T)[]).every((k) => a[k] === b[k]);
 
-/** True when settings changes would make a cached lookup stale (a different set of sources, or a different model). */
+/** True when settings changes would make a shown answer stale (a different set of sources, model or language). */
 export function sourcesEqual(a: PluginSettings, b: PluginSettings): boolean {
-  return a.datamuse.enabled === b.datamuse.enabled && a.datamuse.apiKey === b.datamuse.apiKey && llmConfigEquals(a.llm, b.llm) && a.maxPerGroup === b.maxPerGroup;
+  return shallowEqual(a.datamuse, b.datamuse) && shallowEqual(a.ollama, b.ollama) && shallowEqual(a.claudeCode, b.claudeCode)
+    && shallowEqual(a.language, b.language) && a.maxPerGroup === b.maxPerGroup;
 }
